@@ -2955,22 +2955,24 @@ const ENGELS = Object.fromEntries([
   // ---- je top 10 ook in je andere poules ----------------------
   ['Opslaan, ook in je andere poules',
    'Save, also in your other pools'],
-  ['Je top 10 gaat ook naar je andere poules, maar alleen waar je {wat} nog '
-   + 'niet hebt ingevuld. Wat daar al staat, blijft staan.',
-   'Your top 10 also goes to your other pools, but only where you have not '
-   + 'filled in {wat} yet. Whatever is already there stays.'],
-  ['Je top 10 voor {wat} staat nu ook in {poules}.',
-   'Your top 10 for {wat} is now also in {poules}.'],
-  ['In {poules} stond voor {wat} al iets; daar is niets veranderd.',
-   'In {poules} you already had something for {wat}; nothing changed there.'],
-  ['In {poules} doet deze top 10 niet mee.',
-   'This top 10 is not part of {poules}.'],
+  ['Je top 10 en je losse vragen gaan ook naar je andere poules: '
+   + 'alles wat je daar voor {wat} nog niet hebt ingevuld. Wat daar al staat, blijft staan.',
+   'Your top 10 and your other questions also go to your other pools: '
+   + 'everything you have not filled in there for {wat} yet. Whatever is already there stays.'],
+  ['Je voorspelling voor {wat} staat nu ook in {poules}.',
+   'Your prediction for {wat} is now also in {poules}.'],
+  ['In {poules} stond voor {wat} al een deel; de rest is erbij gezet.',
+   'In {poules} part of {wat} was already there; the rest has been added.'],
+  ['In {poules} stond je voorspelling voor {wat} er al; daar is niets veranderd.',
+   'In {poules} your prediction for {wat} was already there; nothing changed there.'],
+  ['In {poules} doen deze vragen niet mee.',
+   'These questions are not part of {poules}.'],
   ['In {poules} speel je op dit toestel niet mee.',
    'You do not play in {poules} on this device.'],
   ['In {poules} hoort je speler bij een ander toestel.',
    'In {poules} your player belongs to another device.'],
-  ['In {poules} lukte het niet; zet hem daar zelf.',
-   'It did not work in {poules}; add it there yourself.'],
+  ['In {poules} lukte het niet; vul het daar zelf in.',
+   'It did not work in {poules}; fill it in there yourself.'],
   ['de race',
    'the race'],
   ['de sprint',
@@ -12806,34 +12808,47 @@ function knoopOpenbaar() {
   };
 }
 
-// ---- je top 10 ook in je andere poules ---------------------------
+// ---- je voorspelling ook in je andere poules ---------------------
 // Wie met het werk en met vrienden in twee poules zit, vult elk weekend twee
-// keer dezelfde top 10 in. Hiermee gaat hij in één keer ook naar de andere
-// poules op dit toestel, met drie grenzen:
+// keer hetzelfde in. Hiermee gaat het in één keer ook naar de andere poules
+// op dit toestel: de top 10 en de losse vragen van die sessie (de pole, de
+// winnaar, de snelste ronde, de safety cars, de duels). Tot 29 november
+// alleen de top 10; Danny: "ik deed opslaan in andere poules maar dan neemt
+// hij niet alles over". Twee grenzen:
 //
-//   * alleen de top 10: de losse vragen verschillen per poule, en een
-//     gok als het aantal safety cars hoort bij de poule waar je hem doet;
-//   * alleen waar je die sessie nog helemaal niet hebt ingevuld: wie in de
-//     andere poule al de pole koos, is daar bewust mee bezig;
+//   * per vraag alleen waar je hem daar nog niet hebt ingevuld, en alleen de
+//     vragen die die poule doet;
 //   * nooit overschrijven. Dat zit ook in de database: ignoreDuplicates maakt
-//     er ON CONFLICT DO NOTHING van, dus een top 10 die er tussen het kijken
+//     er ON CONFLICT DO NOTHING van, dus een antwoord dat er tussen het kijken
 //     en het schrijven bij kwam, blijft staan.
 //
-// Een poule die de top 10 van die sessie niet doet, een ander seizoen speelt,
-// of waar je op dit toestel geen speler hebt (of een speler die bij een ander
-// toestel hoort), slaat hij over. De melding na het opslaan zegt per poule
-// wat er gebeurde.
+// Een poule die geen van die vragen doet, een ander seizoen speelt, of waar
+// je op dit toestel geen speler hebt (of een speler die bij een ander toestel
+// hoort), slaat hij over. De melding na het opslaan zegt per poule wat er
+// gebeurde. Eigen vragen van een poule (premium) gaan nooit mee: die zijn er
+// alleen in die ene poule.
 const anderePoules = () => (DEMO || !S.poule) ? []
   : mijnPoules().filter(p => !zelfde(p.id, S.poule.id));
 
-async function zetInAnderePoules(race, welk, lijst) {
+// Wat er van deze sessie op het invulscherm staat, als [vraag, waarde]: een
+// volle top 10, de duels (bij de race) en de losse vragen die deze poule doet.
+function sessieAntwoorden(welk) {
   const uit = [];
-  for (const p of anderePoules()) uit.push({ naam: p.name, ...(await zetInPoule(p, race, welk, lijst)) });
+  if (compleet(S.keuze[welk])) uit.push([SESSIES[welk].vraag, [...S.keuze[welk]]]);
+  if (welk === 'race' && S.keuze.duels?.length) uit.push(['teamgenoot_duels', S.keuze.duels]);
+  for (const [id, v] of Object.entries(COUREURVRAAG)) if (v.sessie === welk && S.keuze[id]) uit.push([id, S.keuze[id]]);
+  // ?? en niet ||: nul safety cars en "geen rode vlag" zijn ook antwoorden.
+  for (const [id, v] of Object.entries(EXTRAVRAAG)) if (v.sessie === welk && (S.keuze[id] ?? null) !== null) uit.push([id, S.keuze[id]]);
+  return uit.filter(([id]) => vraagActief(id));
+}
+
+async function zetInAnderePoules(race, welk, antwoorden) {
+  const uit = [];
+  for (const p of anderePoules()) uit.push({ naam: p.name, ...(await zetInPoule(p, race, welk, antwoorden)) });
   return uit;
 }
 
-async function zetInPoule(p, race, welk, lijst) {
-  const vraag = SESSIES[welk].vraag;
+async function zetInPoule(p, race, welk, antwoorden) {
   try {
     const { data, error } = await pouleOphalen({ p_id: p.id });
     if (error) return { uitkomst: 'fout' };
@@ -12850,27 +12865,28 @@ async function zetInPoule(p, race, welk, lijst) {
     if (!lid) return { uitkomst: 'geenspeler' };
     if (!magIk(lid)) return { uitkomst: 'andertoestel' };
     const vragen = data.poulevragen ?? [];
-    if (!zelfde(data.poule.season ?? SEIZOEN, race.season)
-        || (vragen.length && !vragen.includes(vraag))) return { uitkomst: 'doetnietmee' };
+    const doet = antwoorden.filter(([id]) => !vragen.length || vragen.includes(id));
+    if (!zelfde(data.poule.season ?? SEIZOEN, race.season) || !doet.length) return { uitkomst: 'doetnietmee' };
     // Ook wat de database alleen als "ingeleverd" meegeeft: van een speler
     // van vóór de login, die nog niet van mij is, komen de antwoorden die
-    // openstaan zonder waarde mee. Een pole die er al staat hoort de sessie
-    // net zo goed "al ingevuld" te maken.
-    const ingevuld = [...(data.antwoorden ?? []), ...(data.ingeleverd ?? [])]
-      .some(a => zelfde(a.race_id, race.id)
-        && zelfde(a.member_id, lid.member_id) && sessieVan(a.question_id) === welk);
-    if (ingevuld) return { uitkomst: 'stondal' };
+    // openstaan zonder waarde mee. Een pole die er al staat, blijft staan.
+    const al = new Set([...(data.antwoorden ?? []), ...(data.ingeleverd ?? [])]
+      .filter(a => zelfde(a.race_id, race.id) && zelfde(a.member_id, lid.member_id))
+      .map(a => a.question_id));
+    const nieuw = doet.filter(([id]) => !al.has(id));
+    if (!nieuw.length) return { uitkomst: 'stondal' };
     // Een speler van vóór de login hangt nog aan niemand. Openen van die
     // poule zou hem claimen (herkenMij); hier ook, anders mag ik de rij die
     // ik schrijf daarna niet lezen.
     if (!lid.user_id) await claimSpeler(lid.member_id);
     const { data: rijen, error: fout } = await db.from('answers')
-      .upsert([{ pool_id: p.id, race_id: race.id, member_id: lid.member_id, question_id: vraag, waarde: lijst }],
+      .upsert(nieuw.map(([id, waarde]) => ({ pool_id: p.id, race_id: race.id, member_id: lid.member_id, question_id: id, waarde })),
               { onConflict: 'pool_id,race_id,member_id,question_id', ignoreDuplicates: true })
       .select();
     if (fout) return { uitkomst: 'fout' };
-    // Niets terug: er kwam er net een bij, en die is blijven staan.
-    return { uitkomst: rijen?.length ? 'gezet' : 'stondal' };
+    // Minder terug dan gestuurd: er kwam er net een bij, en die is blijven staan.
+    const gezet = rijen?.length ?? 0;
+    return { uitkomst: !gezet ? 'stondal' : gezet < doet.length ? 'deels' : 'gezet' };
   } catch { return { uitkomst: 'fout' }; }
 }
 
@@ -12880,12 +12896,13 @@ function eldersTekst(uitkomst, welk) {
   const wat = T(SESSIES[welk].wat);
   const namen = (...soort) => opsomming(uitkomst.filter(u => soort.includes(u.uitkomst)).map(u => u.naam));
   const zinnen = [
-    ['gezet', 'Je top 10 voor {wat} staat nu ook in {poules}.'],
-    ['stondal', 'In {poules} stond voor {wat} al iets; daar is niets veranderd.'],
-    ['doetnietmee', 'In {poules} doet deze top 10 niet mee.'],
+    ['gezet', 'Je voorspelling voor {wat} staat nu ook in {poules}.'],
+    ['deels', 'In {poules} stond voor {wat} al een deel; de rest is erbij gezet.'],
+    ['stondal', 'In {poules} stond je voorspelling voor {wat} er al; daar is niets veranderd.'],
+    ['doetnietmee', 'In {poules} doen deze vragen niet mee.'],
     ['geenspeler', 'In {poules} speel je op dit toestel niet mee.'],
     ['andertoestel', 'In {poules} hoort je speler bij een ander toestel.'],
-    ['fout', 'In {poules} lukte het niet; zet hem daar zelf.'],
+    ['fout', 'In {poules} lukte het niet; vul het daar zelf in.'],
   ];
   return zinnen.filter(([soort]) => namen(soort))
     .map(([soort, zin]) => T(zin, { wat, poules: namen(soort) })).join(' ');
@@ -13527,8 +13544,8 @@ function invulWeergave(paneel, r, dicht) {
       wanneer: esc(sluitTekst(deadline)) })}${tijdVoorlopig(r) ? ` · ${T('tijd voorlopig')}` : ''}</p>
     ${tijdVoorlopig(r) ? `<p class="zacht" style="margin:0" data-tijd-voorlopig>${
       T('De tijden van dit seizoen zijn nog voorlopig. Ze worden vanzelf bijgewerkt zodra ze vastliggen.')}</p>` : ''}
-    ${elders ? `<p class="zacht" style="margin:0">${T('Je top 10 gaat ook naar je andere poules, maar alleen waar je {wat} nog '
-      + 'niet hebt ingevuld. Wat daar al staat, blijft staan.', { wat: T(SESSIES[S.tab].wat) })}</p>` : ''}
+    ${elders ? `<p class="zacht" style="margin:0">${T('Je top 10 en je losse vragen gaan ook naar je andere poules: '
+      + 'alles wat je daar voor {wat} nog niet hebt ingevuld. Wat daar al staat, blijft staan.', { wat: T(SESSIES[S.tab].wat) })}</p>` : ''}
     <div class="opslaanbalk">
       ${nogOpen}
       <button class="knop primair" id="opslaan" ${magOpslaan ? '' : 'disabled'}>${
@@ -13679,7 +13696,6 @@ function invulWeergave(paneel, r, dicht) {
     S.fout = '';
     try {
       const welk = S.tab;
-      const lijst = [...S.keuze[welk]];
       // Wat er na het opslaan nog openstaat, staat in de bevestiging. Die
       // lees je op de racelijst, waar de vraag zelf niet meer te zien is. Tot
       // drie bij naam; meer is een opsomming die niemand uitleest.
@@ -13687,7 +13703,7 @@ function invulWeergave(paneel, r, dicht) {
       await bewaar();
       // Pas na het eigen opslaan: lukt dat niet, dan gaat hij ook nergens
       // anders heen.
-      const elders = ookElders ? await zetInAnderePoules(r, welk, lijst) : [];
+      const elders = ookElders ? await zetInAnderePoules(r, welk, sessieAntwoorden(welk)) : [];
       // De eigenlijke fix voor "mijn voorspelling is weg": bewaar() schrijft
       // naar de database maar raakt S.preds niet aan. Zonder herladen toont
       // het scherm daarna nog de oude, lege stand.

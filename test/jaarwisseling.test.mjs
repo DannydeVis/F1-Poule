@@ -270,8 +270,15 @@ for (const r of wereld.races) {
   // tijden in deze test lopen met de klok mee, en om 19:20:27 staat er
   // T192027Z in een tijdstempel. Precies dat liet deze controle een keer
   // vallen (7 oktober).
+  // En geen datum in 2027, behalve van een race van 2026 zelf: de finale in
+  // deze test ligt vijf weken na vandaag, en vanaf eind november is dat 2027
+  // (29 november: daardoor zakte deze controle ook op main).
+  const dagVan = (iso) => (iso ? iso.slice(0, 10).replace(/-/g, '') : null);
+  const van2026 = new Set(wereld.races.filter((r) => r.season === 2026)
+    .flatMap((r) => [r.deadline_quali, r.deadline_race, r.deadline_sprint].map(dagVan).filter(Boolean)));
+  const in2027 = [...ics.matchAll(/(2027\d{4})T/g)].map((m) => m[1]).filter((d) => !van2026.has(d));
   check('de agenda houdt 2026 en krijgt geen leeg of verzonnen 2027',
-    ics.includes('Circuit 2026-4') && !/2027\d{4}T/.test(ics) && !ics.includes('Circuit 2027'));
+    ics.includes('Circuit 2026-4') && !in2027.length && !ics.includes('Circuit 2027'), in2027.join(' '));
   check('de log zegt waarom', /nog geen races voor 2027/.test(log), log.slice(-300));
 }
 

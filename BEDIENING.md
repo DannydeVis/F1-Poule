@@ -767,27 +767,26 @@ hieronder in.*
 `test/beginscherm.test.mjs` legt allebei de wegen vast, plus het wegklikken en
 het manifest zelf.
 
-### 5c. Je top 10 ook in je andere poules
+### 5c. Je voorspelling ook in je andere poules
 
 Wie met het werk en met vrienden in twee poules zit, vult elk weekend twee keer
-dezelfde top 10 in. Onder **Opslaan** staat daarom een tweede knop: **Opslaan,
-ook in je andere poules**. Hij staat er alleen met een volle top 10 en als er
-op dit toestel nog andere poules in je lijstje staan. Eén tik slaat de
-voorspelling op in deze poule, en zet dezelfde top 10 in je andere poules, met
-drie grenzen:
+hetzelfde in. Onder **Opslaan** staat daarom een tweede knop: **Opslaan, ook
+in je andere poules**. Hij staat er alleen met een volle top 10 en als er op
+dit toestel nog andere poules in je lijstje staan. Eén tik slaat de
+voorspelling op in deze poule, en zet hem ook in je andere poules:
 
-- **Alleen de top 10.** De pole, de winnaar en de andere losse vragen gaan niet
-  mee: die verschillen per poule, en een gok hoort bij de poule waar je hem
-  doet.
-- **Alleen waar die sessie nog leeg is.** Heb je in een andere poule voor die
-  sessie al iets ingevuld, ook alleen de pole, dan blijft die poule zoals hij
-  was. Per sessie: de race kan nog wel naar een poule waar de kwalificatie al
-  stond.
+- **De top 10 en de losse vragen van die sessie** (sinds 29 november; Danny:
+  "dan neemt hij niet alles over"): de pole bij de kwalificatie, bij de race
+  ook de winnaar, de snelste ronde, de snelste pitstop, de safety cars, de
+  rode vlag en de duels. Alleen de vragen die die poule doet. Eigen vragen van
+  een poule (premium) gaan niet mee: die bestaan alleen daar.
+- **Per vraag alleen wat daar nog leeg is.** Had je in een andere poule de pole
+  al, dan komt de top 10 erbij en blijft jouw pole daar staan.
 - **Nooit overschrijven.** Ook de database overschrijft niets: komt er net een
-  top 10 bij terwijl je op de knop drukt, dan blijft die staan.
+  antwoord bij terwijl je op de knop drukt, dan blijft dat staan.
 
-Een poule die deze top 10 niet doet (een andere vragenset), een ander seizoen
-speelt, of waar je op dit toestel geen speler hebt, slaat hij over. Weet dit
+Een poule die geen van die vragen doet, een ander seizoen speelt, of waar je
+op dit toestel geen speler hebt, slaat hij over. Weet dit
 toestel niet wie je in een poule bent, dan kijkt hij naar de speler van je
 account. De melding na het opslaan zegt per poule wat er gebeurde.
 `test/ook-elders.test.mjs` legt het vast.
