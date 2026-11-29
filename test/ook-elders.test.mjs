@@ -1,13 +1,15 @@
 // "Een voorspelling ook in je andere poules zetten."
 //
 // Wie met het werk en met vrienden in twee poules zit, vulde elk weekend twee
-// keer dezelfde top 10 in. Nu staat onder Opslaan een tweede knop: "Opslaan,
-// ook in je andere poules". Drie grenzen, en die liggen hier vast:
+// keer hetzelfde in. Nu staat onder Opslaan een tweede knop: "Opslaan, ook in
+// je andere poules". Sinds 29 november gaan de losse vragen mee (Danny: "dan
+// neemt hij niet alles over"). Wat hier vastligt:
 //
-//   1. Alleen de top 10: de pole of een andere losse vraag gaat niet mee.
-//   2. Alleen waar je die sessie nog helemaal niet hebt ingevuld; in een
-//      poule waar je voor die sessie al iets had (ook alleen de pole), blijft
-//      alles zoals het was.
+//   1. De top 10 en de losse vragen van die sessie (de pole; bij de race ook
+//      de winnaar en de safety cars), alleen de vragen die die poule doet.
+//   2. Per vraag alleen waar je hem nog niet had: in een poule waar je de
+//      pole al had, komt de top 10 erbij en blijft de pole staan; waar je de
+//      top 10 al had, komt de pole erbij.
 //   3. Nooit overschrijven, ook niet als er tussen het kijken en het schrijven
 //      een top 10 bij kwam (dat zit in de database: ON CONFLICT DO NOTHING).
 //
@@ -108,7 +110,7 @@ check('met alleen de pole en nog geen top 10 staat hij er niet', (await page.$('
 await kiesTien(page);
 check('met een volle top 10 wel, met uitleg over wat hij doet',
   (await page.$('#ookelders')) !== null
-    && /alleen waar je de kwalificatie nog niet hebt ingevuld\. Wat daar al staat, blijft staan\./.test(await page.textContent('#paneel')));
+    && /Je top 10 en je losse vragen gaan ook naar je andere poules: alles wat je daar voor de kwalificatie nog niet hebt ingevuld\. Wat daar al staat, blijft staan\./.test(await page.textContent('#paneel')));
 
 await page.setViewportSize({ width: 360, height: 780 });
 check('en het past op 360 pixels', (await page.evaluate(() => document.documentElement.scrollWidth)) <= 360);
@@ -119,12 +121,12 @@ await page.waitForSelector('.melding');
 const d = await db();
 const mijn = antwoord(d, 'pool-1', 1, 'lid-1', 'quali_top10')?.waarde;
 
-// ---- 1. alleen de top 10, en in de eigen poule gewoon opgeslagen ------------------
+// ---- 1. de top 10 en de pole, en in de eigen poule gewoon opgeslagen ---------------
 check('in je eigen poule opgeslagen, top 10 en pole', mijn?.length === 10 && antwoord(d, 'pool-1', 1, 'lid-1', 'pole')?.waarde === '63',
   JSON.stringify(mijn));
-check('in Werk (sessie leeg) staat nu dezelfde top 10, en niet de pole',
+check('in Werk (sessie leeg) staan nu dezelfde top 10 en dezelfde pole',
   JSON.stringify(antwoord(d, 'pool-2', 1, 'lid-2', 'quali_top10')?.waarde) === JSON.stringify(mijn)
-    && !antwoord(d, 'pool-2', 1, 'lid-2', 'pole') && d.answers.filter((a) => a.pool_id === 'pool-2').length === 1,
+    && antwoord(d, 'pool-2', 1, 'lid-2', 'pole')?.waarde === '63' && d.answers.filter((a) => a.pool_id === 'pool-2').length === 2,
   JSON.stringify(d.answers.filter((a) => a.pool_id === 'pool-2')));
 check('in Nieuw toestel en Gedeeld via de speler van je account, niet via Sam',
   JSON.stringify(antwoord(d, 'pool-11', 1, 'lid-11', 'quali_top10')?.waarde) === JSON.stringify(mijn)
@@ -134,13 +136,16 @@ check('en je speler daar hangt nu aan je account, zoals bij het openen van die p
   !!d.pool_members.find((m) => m.member_id === 'lid-2')?.user_id
     && d.pool_members.find((m) => m.member_id === 'lid-2').user_id === d.pool_members.find((m) => m.member_id === 'lid-1').user_id);
 
-// ---- 2. en 3. niets overschreven --------------------------------------------------
-check('in Vrienden, waar je de pole al had: geen top 10 erbij, de pole ongemoeid',
-  !antwoord(d, 'pool-3', 1, 'lid-3', 'quali_top10') && antwoord(d, 'pool-3', 1, 'lid-3', 'pole')?.waarde === '16');
-check('in Al gedaan, waar je de kwalificatie al had: je eigen top 10 is blijven staan',
-  JSON.stringify(antwoord(d, 'pool-9', 1, 'lid-9', 'quali_top10')?.waarde) === JSON.stringify(ANDERS));
-check('in Laat, waar er een bij kwam nadat de app keek: ook die is blijven staan (de database overschrijft niet)',
-  JSON.stringify(antwoord(d, 'pool-10', 1, 'lid-10', 'quali_top10')?.waarde) === JSON.stringify(ANDERS));
+// ---- 2. en 3. per vraag, en niets overschreven --------------------------------------
+check('in Vrienden, waar je de pole al had: de top 10 erbij, de pole ongemoeid',
+  JSON.stringify(antwoord(d, 'pool-3', 1, 'lid-3', 'quali_top10')?.waarde) === JSON.stringify(mijn)
+    && antwoord(d, 'pool-3', 1, 'lid-3', 'pole')?.waarde === '16');
+check('in Al gedaan, waar je de kwalificatie al had: je eigen top 10 is blijven staan, de pole erbij',
+  JSON.stringify(antwoord(d, 'pool-9', 1, 'lid-9', 'quali_top10')?.waarde) === JSON.stringify(ANDERS)
+    && antwoord(d, 'pool-9', 1, 'lid-9', 'pole')?.waarde === '63');
+check('in Laat, waar er een bij kwam nadat de app keek: ook die is blijven staan (de database overschrijft niet), de pole erbij',
+  JSON.stringify(antwoord(d, 'pool-10', 1, 'lid-10', 'quali_top10')?.waarde) === JSON.stringify(ANDERS)
+    && antwoord(d, 'pool-10', 1, 'lid-10', 'pole')?.waarde === '63');
 
 // ---- 5. overgeslagen --------------------------------------------------------------
 check('overgeslagen: Familie (doet de kwalificatie niet), Oud (2025), Buren (geen speler), Club (ander toestel)',
@@ -153,18 +158,26 @@ check('en de poule die niet meer bestaat, is uit het lijstje', !lijstNu.includes
 const tekst = await melding();
 check('de melding zegt per poule wat er gebeurde', [
   'Voorspelling voor Melbourne opgeslagen.',
-  'Je top 10 voor de kwalificatie staat nu ook in Werk, Nieuw toestel en Gedeeld.',
-  'In Vrienden, Al gedaan en Laat stond voor de kwalificatie al iets; daar is niets veranderd.',
-  'In Familie en Oud doet deze top 10 niet mee.',
+  'Je voorspelling voor de kwalificatie staat nu ook in Werk, Nieuw toestel en Gedeeld.',
+  'In Vrienden, Al gedaan en Laat stond voor de kwalificatie al een deel; de rest is erbij gezet.',
+  'In Familie en Oud doen deze vragen niet mee.',
   'In Buren speel je op dit toestel niet mee.',
   'In Club hoort je speler bij een ander toestel.',
-  'In Weg lukte het niet; zet hem daar zelf.',
+  'In Weg lukte het niet; vul het daar zelf in.',
 ].every((z) => tekst.includes(z)), tekst);
+
+// Nog een keer: nu staat alles er al.
+await openRace(page, 'Melbourne');
+await page.click('#ookelders');
+await page.waitForSelector('.melding');
+check('nog een keer: waar alles al staat, verandert niets', /In Werk, Vrienden, Al gedaan, Laat, Nieuw toestel en Gedeeld stond je voorspelling voor de kwalificatie er al; daar is niets veranderd\./.test(await melding()),
+  await melding());
 
 // ---- 7. de race: een andere sessie ------------------------------------------------
 await openRace(page, 'Melbourne');
 await page.click('[data-tab="race"]');
 await kiesTien(page);
+await kiesVoor(page, '[data-vraagplek="winnaar"]', '1');
 await page.click('#ookelders');
 await page.waitForSelector('.melding');
 const d2 = await db();
@@ -176,7 +189,12 @@ check('de race gaat naar Werk, naar Vrienden (daar was alleen de kwalificatie be
   }), JSON.stringify(d2.answers.filter((a) => a.question_id === 'race_top10').map((a) => a.pool_id)));
 check('en Kims top 10 in Vrienden is niet aangeraakt',
   JSON.stringify(antwoord(d2, 'pool-3', 1, 'lid-3b', 'race_top10')?.waarde) === JSON.stringify(ANDERS));
-check('de melding over de race, en Oud blijft overgeslagen', /Je top 10 voor de race staat nu ook in Werk, Vrienden, Familie, Al gedaan, Laat, Nieuw toestel en Gedeeld\. In Oud doet deze top 10 niet mee\./.test(await melding())
+check('de winnaar gaat mee, ook naar Familie (die doet de winnaar)',
+  ['pool-2:lid-2', 'pool-3:lid-3', 'pool-4:lid-4', 'pool-9:lid-9'].every((x) => {
+    const [p, l] = x.split(':');
+    return antwoord(d2, p, 1, l, 'winnaar')?.waarde === '1';
+  }), JSON.stringify(d2.answers.filter((a) => a.question_id === 'winnaar').map((a) => a.pool_id)));
+check('de melding over de race, en Oud blijft overgeslagen', /Je voorspelling voor de race staat nu ook in Werk, Vrienden, Familie, Al gedaan, Laat, Nieuw toestel en Gedeeld\. In Oud doen deze vragen niet mee\./.test(await melding())
   && !d2.answers.some((a) => a.pool_id === 'pool-5'), await melding());
 
 // ---- 4. gewoon Opslaan zet niets elders -------------------------------------------
@@ -199,7 +217,7 @@ await openRace(page, 'Shanghai');
 await page.click('[data-tab="race"]');
 await page.waitForSelector('#ookelders');
 check('in het Engels: de knop en de uitleg', (await page.textContent('#ookelders')).trim() === 'Save, also in your other pools'
-  && /only where you have not filled in the race yet\. Whatever is already there stays\./.test(await page.textContent('#paneel')),
+  && /everything you have not filled in there for the race yet\. Whatever is already there stays\./.test(await page.textContent('#paneel')),
   (await page.textContent('#ookelders')).trim());
 
 check('geen javascriptfouten in de console', jsFouten.length === 0, jsFouten.join(' | '));

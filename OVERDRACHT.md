@@ -13107,3 +13107,23 @@ openbare repo zetten. Een Edge Function van Supabase geeft op het eigen
 supabase.co-adres geen html terug die WhatsApp leest. Staat in BEDIENING.
 
 **Tests.** `premium.test.mjs`: 5 checks erbij (48).
+
+## Ook in je andere poules: nu met de losse vragen (29 november)
+
+Danny, met een schermafdruk van Lusail in de open poule (de top 10 stond er,
+de winnaar, snelste ronde, safety cars en duels op "niets gekozen"): "Ik deed
+opslaan in andere poules maar dan neemt hij niet alles over."
+
+Dat was zo bedoeld (alleen de top 10), maar niet wat je verwacht. Nu gaan de
+top 10 en alle losse vragen van die sessie mee (`sessieAntwoorden()`), per
+vraag alleen waar hij daar nog leeg is en alleen de vragen die die poule doet.
+Nieuw in de melding: "stond al een deel; de rest is erbij gezet". De uitleg
+boven de knop en vijf meldingen zijn anders, in alle zeven talen.
+
+**Tests.** `test/ook-elders.test.mjs` (22): de pole gaat mee, per vraag in
+Vrienden, Al gedaan en Laat, nog een keer verandert niets, de winnaar bij de
+race ook naar Familie.
+En `jaarwisseling.test.mjs`: "de agenda houdt 2026" zakte sinds eind november
+ook op main. De finale in die test ligt vijf weken na vandaag, en dat is nu
+2027; de controle zag die race van 2026 aan voor een verzonnen 2027. Nu telt
+een datum in 2027 alleen als hij niet van een race van 2026 is.
