@@ -2,11 +2,11 @@
   "bron": "OpenF1 (https://openf1.org): race_control, en session_result en drivers voor pole en winnaar",
   "regel": "Een virtuele safety car telt mee, net als in de app (telSafetyCars en hadRodeVlag in scripts/uitslagen.mjs).",
   "vanaf": 2023,
-  "tot": "2026-11-22",
-  "races": 91,
-  "metSafetyCar": 63,
+  "tot": "2026-11-29",
+  "races": 92,
+  "metSafetyCar": 64,
   "metRodeVlag": 12,
-  "metPole": 91,
+  "metPole": 92,
   "poleGewonnen": 57,
   "ontbreekt": [
     {
@@ -565,11 +565,11 @@
       "naam": "Lusail",
       "locatie": "Lusail",
       "land": "Qatar",
-      "races": 3,
-      "metSafetyCar": 3,
-      "safetyCars": 5,
+      "races": 4,
+      "metSafetyCar": 4,
+      "safetyCars": 6,
       "metRodeVlag": 0,
-      "metPole": 3,
+      "metPole": 4,
       "poleGewonnen": 2,
       "perRace": [
         {
@@ -617,6 +617,22 @@
           "winnaar": {
             "nr": "1",
             "naam": "Max Verstappen"
+          },
+          "poleWon": false
+        },
+        {
+          "jaar": 2026,
+          "datum": "2026-11-29",
+          "sessie": 11428,
+          "safetyCars": 1,
+          "rodeVlag": false,
+          "pole": {
+            "nr": "63",
+            "naam": "George Russell"
+          },
+          "winnaar": {
+            "nr": "12",
+            "naam": "Kimi Antonelli"
           },
           "poleWon": false
         }
