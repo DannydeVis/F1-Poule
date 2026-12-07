@@ -3,31 +3,31 @@
  "bron": "Predict the Race, op basis van OpenF1 (https://openf1.org): de uitslagen van kwalificatie, sprint en race",
  "max": 50,
  "laatste": {
-  "ronde": 24,
-  "naam": "Lusail",
-  "datum": "2026-11-29"
+  "ronde": 25,
+  "naam": "Yas Marina",
+  "datum": "2026-12-06"
  },
- "gereden": 22,
+ "gereden": 23,
  "afgelast": [
   "Sakhir",
   "Jeddah"
  ],
  "gemiddeld": {
   "kwalificatie": {
-   "gemiddeld": 17.2,
-   "races": 22
+   "gemiddeld": 17.1,
+   "races": 23
   },
   "stand": {
-   "gemiddeld": 14.2,
-   "races": 21
+   "gemiddeld": 14.7,
+   "races": 22
   },
   "vorige": {
-   "gemiddeld": 13.9,
-   "races": 21
+   "gemiddeld": 14.4,
+   "races": 22
   },
   "willekeurig": {
    "gemiddeld": 5.7,
-   "races": 22
+   "races": 23
   }
  },
  "best": [
@@ -66,7 +66,7 @@
  ],
  "pole": {
   "gewonnen": 14,
-  "races": 22
+  "races": 23
  },
  "races": [
   {
@@ -462,6 +462,24 @@
     "kwalificatie": 19,
     "stand": 25,
     "vorige": 8,
+    "willekeurig": 5.7
+   }
+  },
+  {
+   "ronde": 25,
+   "naam": "Yas Marina",
+   "land": "United Arab Emirates",
+   "datum": "2026-12-06",
+   "winnaar": {
+    "nr": "3",
+    "naam": "Max VERSTAPPEN",
+    "team": "Red Bull Racing"
+   },
+   "pole": "6",
+   "punten": {
+    "kwalificatie": 15,
+    "stand": 24,
+    "vorige": 25,
     "willekeurig": 5.7
    }
   }
