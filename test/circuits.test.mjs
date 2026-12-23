@@ -29,7 +29,10 @@
 //      elke regel van de tabel, en de getallen in de tekst (met het gemiddelde,
 //      het meeste en het minste per race, hier opnieuw uitgerekend).
 //  10. Pole en winnaar per race: poleWon alleen als ze er allebei zijn, en per
-//      circuit en in totaal alleen die races geteld.
+//      circuit en in totaal alleen die races geteld. Pole is wie er van plek 1
+//      startte (starting_grid, met de gridstraffen erin, 23 december); was iemand
+//      anders de snelste in de kwalificatie, dan staat die er apart bij. Zonder
+//      startopstelling is pole de snelste in de kwalificatie.
 //  11. Gaat OpenF1 halverwege dicht (401, tijdens een sessie), dan telt het
 //      script niets en schrijft het niets; op een sessiedag (vrijdag tot en met
 //      zondag) is de run groen, op een andere dag rood.
@@ -139,7 +142,13 @@ const races = [
   check('de totalen over alle races', d.races === 4 && d.metSafetyCar === 2 && d.metRodeVlag === 2,
     `${d.races} ${d.metSafetyCar} ${d.metRodeVlag}`);
   check('en pole over alle races: 3 met pole en winnaar, 2 van pole gewonnen, en de bron noemt waar het vandaan komt',
-    d.metPole === 3 && d.poleGewonnen === 2 && /session_result/.test(d.bron) && /drivers/.test(d.bron), `${d.metPole} ${d.poleGewonnen} · ${d.bron}`);
+    d.metPole === 3 && d.poleGewonnen === 2 && /starting_grid/.test(d.bron) && /session_result/.test(d.bron) && /drivers/.test(d.bron), `${d.metPole} ${d.poleGewonnen} · ${d.bron}`);
+  const straf = raceCijfers(sessie(9005, 55, 'Zandvoort', 'Zandvoort', '2026-08-23'), rustig, { pole: VER, winnaar: VER, snelste: NOR });
+  const gewoon = raceCijfers(sessie(9006, 55, 'Zandvoort', 'Zandvoort', '2022-08-23'), rustig, { pole: VER, winnaar: NOR, snelste: VER });
+  const samen = perCircuit([straf, gewoon])[0].perRace;
+  check('snelste staat er alleen bij als die niet van pole startte, ook in het bestand; van pole gewonnen telt wie er startte',
+    straf.snelste?.naam === 'Lando Norris' && straf.poleWon === true && !('snelste' in gewoon) && gewoon.poleWon === false
+      && samen[1].snelste?.nr === '4' && !('snelste' in samen[0]), JSON.stringify(samen));
   check('en wat ontbreekt, op datum, met de reden', d.ontbreekt.map((o) => o.datum).join() === '2023-05-21,2025-05-18'
     && d.ontbreekt.every((o) => o.reden), JSON.stringify(d.ontbreekt));
   check('en de regel dat een virtuele safety car meetelt', /virtuele safety car telt mee/.test(d.regel), d.regel);
@@ -193,6 +202,7 @@ check('tussen twee verzoeken minstens een derde seconde (drie per seconde)', WAC
     for (const r of alle) {
       const verwacht = r.pole?.nr && r.winnaar?.nr ? r.pole.nr === r.winnaar.nr : null;
       if ('poleWon' in r && r.poleWon !== verwacht) fout.push(`${r.datum}: poleWon ${r.poleWon}, pole ${r.pole?.nr}, winnaar ${r.winnaar?.nr}`);
+      if (r.snelste && r.snelste.nr === r.pole?.nr) fout.push(`${r.datum}: de snelste stond gewoon op pole`);
     }
     if ('metPole' in d && (d.metPole !== alle.filter((r) => typeof r.poleWon === 'boolean').length
       || d.poleGewonnen !== alle.filter((r) => r.poleWon === true).length)) fout.push('pole in totaal');
@@ -222,6 +232,9 @@ check('tussen twee verzoeken minstens een derde seconde (drie per seconde)', WAC
   const QUALI = { 2023: [q(SESSIES[2023][0])], 2024: SESSIES[2024].map(q), [ditJaar]: SESSIES[ditJaar].map(q) };
   // Wie eerste werd, per sessie; de rest van het veld erachter.
   const EERSTE = { 1: 1, 51: 1, 2: 4, 52: 1, 4: 16, 5: 81, 55: 81 };
+  // De startopstelling staat bij de sessie van de kwalificatie. In 2024 kreeg de
+  // snelste (1) een gridstraf en startte 4 van pole. Van 2023 is hij er niet.
+  const START = { 52: 4, 55: 81 };
   const uitslag = (key) => (EERSTE[key] ? [{ driver_number: 44, position: 2 }, { driver_number: EERSTE[key], position: 1 }] : null);
   const RIJDERS = [{ driver_number: 1, first_name: 'Max', last_name: 'Verstappen', full_name: 'Max VERSTAPPEN' },
     { driver_number: 4, first_name: 'Lando', last_name: 'Norris' }, { driver_number: 81, full_name: 'Oscar PIASTRI' },
@@ -241,6 +254,9 @@ check('tussen twee verzoeken minstens een derde seconde (drie per seconde)', WAC
     if (u.pathname === '/sessions' && u.searchParams.get('session_name') === 'Qualifying') body = QUALI[u.searchParams.get('year')] ?? [];
     if (u.pathname === '/race_control') body = BERICHTEN[u.searchParams.get('session_key')] ?? null;
     if (u.pathname === '/session_result') body = uitslag(u.searchParams.get('session_key'));
+    if (u.pathname === '/starting_grid' && START[u.searchParams.get('session_key')] && u.searchParams.get('position') === '1') {
+      body = [{ position: 1, driver_number: START[u.searchParams.get('session_key')], session_key: Number(u.searchParams.get('session_key')) }];
+    }
     if (u.pathname === '/drivers') body = RIJDERS;
     res.writeHead(body ? 200 : 404, { 'content-type': 'application/json' });
     res.end(JSON.stringify(body ?? { detail: 'Not found' }));
@@ -282,16 +298,20 @@ check('tussen twee verzoeken minstens een derde seconde (drie per seconde)', WAC
     /4 races van 2023 tot /.test(uit) && /SC in 2, rode vlag in 1/.test(uit) && /ontbreekt: 2024-06-01 Imola \(3\): OpenF1 gaf 404/.test(uit),
     uit.split('\n').filter((r) => /races van|ontbreekt/.test(r)).join(' / '));
   const regel = (datum) => uit.split('\n').find((r) => r.includes(datum) && /SC /.test(r)) ?? '';
-  check('pole uit de kwalificatie van dezelfde meeting, de winnaar uit de race, met de naam uit drivers (zonder voornaam: full_name)',
-    /pole Max Verstappen, winnaar Max Verstappen/.test(regel(`${VANAF}-06-01`)) && /pole Max Verstappen, winnaar Lando Norris/.test(regel('2024-06-01'))
-      && /pole Oscar PIASTRI, winnaar Oscar PIASTRI/.test(regel(dag(-10).slice(0, 10))),
-    [regel(`${VANAF}-06-01`), regel('2024-06-01'), regel(dag(-10).slice(0, 10))].join(' / '));
-  check('een race zonder kwalificatie heeft geen pole en telt niet mee: de polesitter won 2 van de 3',
-    /pole -, winnaar Charles Leclerc/.test(regel('2025-06-01')) && /races van 2023 tot [^\n]*pole won 2 van 3/.test(uit),
+  check('pole van de startopstelling van dezelfde meeting, de winnaar uit de race, met de naam uit drivers (zonder voornaam: full_name)',
+    /pole Oscar PIASTRI, winnaar Oscar PIASTRI/.test(regel(dag(-10).slice(0, 10))) && !/snelste in/.test(regel(dag(-10).slice(0, 10))),
+    regel(dag(-10).slice(0, 10)));
+  check('na een gridstraf staat wie van pole startte bij pole, en de snelste in de kwalificatie erbij',
+    /pole Lando Norris, winnaar Lando Norris .*snelste in de kwalificatie: Max Verstappen/.test(regel('2024-06-01')), regel('2024-06-01'));
+  check('zonder startopstelling is pole de snelste in de kwalificatie',
+    /pole Max Verstappen, winnaar Max Verstappen/.test(regel(`${VANAF}-06-01`)) && !/snelste in/.test(regel(`${VANAF}-06-01`)), regel(`${VANAF}-06-01`));
+  check('een race zonder kwalificatie heeft geen pole en telt niet mee: de polesitter won 3 van de 3',
+    /pole -, winnaar Charles Leclerc/.test(regel('2025-06-01')) && /races van 2023 tot [^\n]*pole won 3 van 3/.test(uit),
     `${regel('2025-06-01')} / ${uit.split('\n').find((r) => /races van/.test(r))}`);
-  check('geen uitslag opgevraagd van een race die nog moet komen of zonder berichten',
-    !gevraagd.some((x) => /session_result\?session_key=(6|56|3|53)$/.test(x)) && gevraagd.includes('/session_result?session_key=55'),
-    gevraagd.filter((x) => x.startsWith('/session_result')).join(' '));
+  check('geen uitslag of startopstelling opgevraagd van een race die nog moet komen of zonder berichten',
+    !gevraagd.some((x) => /(session_result|starting_grid)\?session_key=(6|56|3|53)\b/.test(x)) && gevraagd.includes('/session_result?session_key=55')
+      && gevraagd.includes('/starting_grid?session_key=55&position=1'),
+    gevraagd.filter((x) => /session_result|starting_grid/.test(x)).join(' '));
   check('DROOG schrijft niets weg', /DROOG: niets weggeschreven/.test(uit)
     && (existsSync(join(wortel, BESTAND)) ? statSync(join(wortel, BESTAND)).mtimeMs : null) === voor);
 }

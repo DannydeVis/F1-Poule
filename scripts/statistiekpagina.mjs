@@ -18,7 +18,8 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { STATISTIEK_JAAR, BESTAND, csv } from './statistiek.mjs';
+import { STATISTIEK_JAAR, BESTAND, csv, netjes, plaats } from './statistiek.mjs';
+import { RACEDATA, RACEPAGINAS } from './racepaginas.mjs';
 
 const wortel = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const STATISTIEK_LIVE = false;
@@ -27,8 +28,13 @@ export const CSV_PAD = `data/voorspelbaarheid-${STATISTIEK_JAAR}.csv`;
 const vul = (tekst, v) => String(tekst).replace(/\{(\w+)\}/g, (heel, k) => (k in v ? String(v[k]) : heel));
 const getal = (code, x) => new Intl.NumberFormat(code, { maximumFractionDigits: 1 }).format(x);
 const opsom = (code, xs) => new Intl.ListFormat(code, { type: 'conjunction' }).format(xs);
-// "Max VERSTAPPEN" uit OpenF1 wordt "Max Verstappen".
-const netjes = (naam) => (naam ? naam.replace(/\b([A-ZÀ-Ý])([A-ZÀ-Ý'-]+)\b/g, (_, a, b) => a + b.toLowerCase()) : naam);
+// De eigen pagina van een race, op de dag van de race. Alleen voor races die er
+// een hebben (site/races.mjs); gaan de racepagina's naar een volgend seizoen, dan
+// vervalt de link vanzelf.
+const racepaginaVan = (datum) => {
+  const r = (RACEDATA?.races ?? []).find((x) => x.sessies?.some((y) => y.naam === 'Race' && String(y.start).slice(0, 10) === datum));
+  return (r && RACEPAGINAS.find((pg) => pg.id === `race-${r.slug}`)) ?? null;
+};
 
 const T = {
   nl: {
