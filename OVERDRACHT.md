@@ -13198,3 +13198,26 @@ om getallen uit het beheer over te typen, en dat gebeurde niet.
 
 **Tests.** `eigencijfers.test.mjs` (18), `zoekcijfers.test.mjs` (wat de
 workflow vastlegt).
+
+## Nazorg: Bing mist niets meer als deploys elkaar inhalen, en wie wat doet (23 december)
+
+- Vlak na de merge van de datapagina schreef "Zoekcijfers" een regel in
+  `meting.md`. Die tweede commit liet GitHub de eerste deploy afbreken, en
+  IndexNow keek alleen naar de laatste commit: 88 veranderde pagina's werden
+  niet gemeld. Met de knop en "alles" alsnog gedaan (97 url's, antwoord 200).
+  De workflow vergelijkt nu met de vorige deploy die lukte (de runs van
+  `pages-build-deployment`, `actions: read`), en met de vorige commit als
+  GitHub daar geen antwoord op geeft. Het was de eerste keer sinds IndexNow
+  draait; de sync en een merge kunnen het ook samen laten gebeuren.
+- Nagekeken wat er online kwam in het logboek van "pages build and deployment",
+  onder "Upload artifact": beide datapagina's, de twee plaatjes en het
+  CSV-bestand; geen interne documenten.
+- "Zoekcijfers" met de hand gestart op main: de regel van december kwam er
+  vanzelf in te staan, met dezelfde aantallen als wat er met de hand stond.
+- Danny gaf de taken zonder eigen login aan Claude Code. Ze staan als geplande
+  taak klaar; BEDIENING §18 heeft de tabel.
+- `tests.yml` zei nog dat nieuwe teksten eerst als concept openen. Dat geldt
+  sinds 27 september niet meer; de uitleg is bijgewerkt.
+
+**Tests.** `indexnow.test.mjs`: de stap uit de workflow draait echt, in een repo
+met drie commits en een nagemaakte `gh`. Zeven mutanten, alle gevangen.

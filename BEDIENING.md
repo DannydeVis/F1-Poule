@@ -3299,8 +3299,25 @@ van Google, want zonder meet-ID laadt er niets.
 Het plan staat in `docs/zoekplan/`: `1-seo.md`, `2-aeo.md` en `3-geo.md`. Die
 map komt niet op het domein. Wat er per fase gebouwd is, staat in
 `OVERDRACHT.md` ("Zoekplan fase ...", "Zoekplan AEO fase ..." en "Zoekplan GEO
-fase ..."). Wat jij zelf
-doet:
+fase ...").
+
+**Wat Claude Code zelf doet (afgesproken op 23 december).** De taken waar geen
+login van jou voor nodig is, staan als geplande taak in Claude Code, in het
+gesprek waarin aan deze app gebouwd wordt. In TickTick heten ze "Claude Code
+doet dit: ...", zonder herinnering; hij vinkt ze zelf af.
+
+| wanneer | wat |
+|---|---|
+| elke maandag om 08:36 | de weekcheck: nieuwe poules en spelers, `poule_controle`, of de workflows goed gingen, en of "Zoekcijfers" de regel van de maand bijwerkte. Eén zin als alles goed is |
+| 5 januari 2027 | de gidsen en de vergelijkingspagina naar 2027, met een ronde langs de feiten over de andere apps |
+| 15 januari 2027 | de kwartaalronde van de vragenlijst |
+| 18 januari 2027 | de racepagina's van 2027 |
+| 1 februari 2027 | meten of grote poules moeten schalen, en de herinneringsmail voor 2027 bouwen (versturen pas als jij het zegt) |
+
+Stoppen of verzetten: zeg het in dat gesprek. Archiveer je het, dan gaan ze
+niet meer af; vraag een nieuw gesprek dan om deze tabel over te nemen.
+
+Wat jij zelf doet:
 
 **Na de eerste deploy met `_config.yml`: nalopen dat de documenten weg zijn.**
 In de browser (de omgeving van Claude Code mag het domein niet bereiken):
@@ -3493,9 +3510,9 @@ openbaar is en blijft. Een code die de app niet als poulecode herkent, laat het
 maken van de site zakken, en twee verschillende codes laten
 `test/open-poule.test.mjs` zakken.
 
-**IndexNow.** Na elke deploy meldt de workflow "IndexNow" de gewijzigde
-pagina's bij Bing en de andere zoekmachines die meedoen (Google niet; die leest
-de sitemap). Er is niets voor nodig: de sleutel is openbaar en staat als
+**IndexNow.** Na elke deploy meldt de workflow "IndexNow" de pagina's die
+sinds de vorige geslaagde deploy veranderden bij Bing en de andere zoekmachines
+die meedoen (Google niet; die leest de sitemap). Er is niets voor nodig: de sleutel is openbaar en staat als
 `1a4736ac820aaebfde621c7e0963f5b6.txt` op de site. Wil je alles in één keer
 melden, bijvoorbeeld na een grote verbouwing: Actions → IndexNow → Run
 workflow → "Alle pagina's uit de sitemap doorgeven". In Bing Webmaster Tools

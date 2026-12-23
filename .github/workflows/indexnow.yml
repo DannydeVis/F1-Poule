@@ -10,11 +10,15 @@ name: IndexNow
 # GITHUB_TOKEN, en gebeurtenissen van dat token starten normaal geen nieuwe
 # workflow. Dat workflow_run hier afgaat, is nagekeken (OVERDRACHT.md, "IndexNow").
 #
-# Welke pagina's veranderden: het verschil tussen de gedeployde commit en zijn
-# eerste ouder. Bij een samengevoegde pull request is dat alles uit die PR; bij
-# een commit van de sync meestal alleen kalender.ics, en dan meldt het script
-# niets. Met de knop (workflow_dispatch) kun je ook alles uit de sitemap
-# doorgeven, bijvoorbeeld de eerste keer.
+# Welke pagina's veranderden: het verschil tussen de gedeployde commit en de
+# vorige deploy die lukte. Dus niet alleen de laatste commit: komt er binnen een
+# minuut een tweede commit op main, dan breekt GitHub de eerste deploy af, en
+# dan zou alles uit de eerste nooit gemeld worden (23 december: een PR met 88
+# pagina's, en vlak erna een regel in een tabel). Is de vorige deploy niet te
+# vinden, dan telt de vorige commit. Bij een commit van de sync verandert meestal
+# alleen kalender.ics, en dan meldt het script niets. Met de knop
+# (workflow_dispatch) kun je ook alles uit de sitemap doorgeven, bijvoorbeeld de
+# eerste keer.
 
 on:
   workflow_run:
@@ -29,6 +33,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   melden:
@@ -45,9 +50,19 @@ jobs:
       - name: Gewijzigde pagina's doorgeven
         env:
           ALLES: ${{ inputs.alles }}
+          GH_TOKEN: ${{ github.token }}
+          DEPLOYS: ${{ github.event.workflow_run.workflow_id }}
+          NUMMER: ${{ github.event.workflow_run.run_number }}
         run: |
           if [ "$ALLES" = "true" ]; then
             node scripts/indexnow.mjs --alles
-          else
-            git diff --name-only HEAD^1 HEAD | node scripts/indexnow.mjs --stdin
+            exit
           fi
+          van='HEAD^1'
+          if [ -n "$DEPLOYS" ]; then
+            vorige=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$DEPLOYS/runs?status=success&per_page=20" \
+              --jq "[.workflow_runs[] | select(.run_number < $NUMMER)][0].head_sha // empty" || true)
+            if [ -n "$vorige" ] && git fetch -q --depth=1 origin "$vorige"; then van=$vorige; fi
+          fi
+          echo "Vergeleken met $van"
+          git diff --name-only "$van" HEAD | node scripts/indexnow.mjs --stdin
