@@ -64,10 +64,10 @@ export const SPRINTPUNTEN = [8, 7, 6, 5, 4, 3, 2, 1];
  * De plaats zoals een lezer hem kent. De database noemt een race naar wat OpenF1
  * als plaats geeft, en dat is soms de baan (Yas Marina, Marina Bay) of de
  * gemeente (Miami Gardens). Op de pagina en in de CSV staat de naam waar de race
- * om bekend is, dezelfde als op de racepagina's (site/races.mjs).
+ * om bekend is.
  */
 const PLAATS = { 'Marina Bay': 'Singapore', 'Miami Gardens': 'Miami', 'Monte Carlo': 'Monaco', 'Yas Marina': 'Abu Dhabi',
-  'Mexico City': { nl: 'Mexico-Stad' } };
+  'Spa-Francorchamps': 'Spa', 'Mexico City': { nl: 'Mexico-Stad' } };
 export const plaats = (naam, code = 'en') => (typeof PLAATS[naam] === 'string' ? PLAATS[naam] : PLAATS[naam]?.[code] ?? naam);
 
 const lijst = (x) => (Array.isArray(x) ? x.map(String) : []);

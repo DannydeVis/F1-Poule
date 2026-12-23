@@ -53,6 +53,10 @@ Predict the Race is made by Danny de Visser from Rotterdam, who also makes Padel
 
 - [The best F1 prediction games of 2026, compared](https://predicttherace.com/en/f1-prediction-games-compared/): Predict the Race next to F1 Predict, F1 Fantasy, Superbru, GridRival, Kicktipp, Podium Prophets and a spreadsheet: what you do, what it costs, what fits. Also in Dutch (https://predicttherace.com/f1-poule-apps-vergeleken/).
 
+## Data
+
+- [How predictable was F1 in 2026?](https://predicttherace.com/en/how-predictable-was-f1-2026/): How many points a simple prediction scored in 2026: qualifying, the standings, the previous race or a random top 10. Per race, with the data. Also in Dutch (https://predicttherace.com/f1-2026-voorspelbaarheid/).
+
 ## Race pages
 
 - [Singapore Grand Prix 2026](https://predicttherace.com/en/races/2026/singapore/): Session times for the Singapore GP 2026 in UTC, the 2025 top 10 and how often the safety car came out in Singapore. Predict the race for free with friends. Also in Dutch (https://predicttherace.com/races/2026/singapore/), German (https://predicttherace.com/de/rennen/2026/singapore/), French (https://predicttherace.com/fr/courses/2026/singapore/), Spanish (https://predicttherace.com/es/carreras/2026/singapore/), Italian (https://predicttherace.com/it/gare/2026/singapore/), Portuguese (https://predicttherace.com/pt/corridas/2026/singapore/).

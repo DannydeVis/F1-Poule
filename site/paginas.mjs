@@ -780,7 +780,8 @@ export const PAGINAS = [
   {
     id: 'puntentelling',
     soort: 'gids',
-    verwant: ['organiseren', 'excel'],
+    // De datapagina (scripts/statistiekpagina.mjs) in het Nederlands en Engels.
+    verwant: ['organiseren', 'excel', 'voorspelbaarheid-2026'],
     teaserPlek: 'punten',
     // Een verzonnen race. Sainz staat niet in de uitslag: uitgevallen.
     rekenvoorbeeld: {

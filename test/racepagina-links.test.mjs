@@ -225,6 +225,19 @@ for (const taal of ['nl', 'en']) {
   check('een ref die geen woord is, gaat niet mee', tellers.at(-1)?.body?.p_ref === null && tellers.length === 3,
     JSON.stringify(tellers.at(-1)));
   check('en verder laadt de site niets van buiten', extern.length === 0, extern.join(' '));
+  // Een browser die door een programma wordt bestuurd, zoals Playwright zonder
+  // startSite(): onze eigen tests op GitHub telden tot 23 december als bezoek.
+  const kaal = await page.context().browser().newContext();
+  const naarBuiten = [];
+  await kaal.route((u) => !u.href.startsWith(url), (route) => { naarBuiten.push(route.request().url()); return route.abort(); });
+  const automaat = await kaal.newPage();
+  await automaat.goto(`${url}races/2026/mexico-city/?ref=groepsapp`);
+  await automaat.waitForTimeout(300);
+  const naarApp = await automaat.$$eval('a[href*="/app/"]', (as) => as.map((x) => new URL(x.href).searchParams.get('ref')));
+  check('een browser die door een programma wordt bestuurd telt niet, en de link naar de app houdt zijn ref',
+    await automaat.evaluate(() => navigator.webdriver) === true && naarBuiten.length === 0 && tellers.length === 3
+      && naarApp.length > 0 && naarApp.every((r) => r === 'groepsapp'), `${naarBuiten.join(' ')} ${naarApp.join()}`);
+  await kaal.close();
   check('geen javascriptfouten op de site', jsFouten.length === 0, jsFouten.join(' | '));
   await stoppen();
 }

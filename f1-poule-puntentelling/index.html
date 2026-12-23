@@ -49,7 +49,7 @@
     "@id": "https://predicttherace.com/f1-poule-puntentelling/#kruimel"
    },
    "datePublished": "2026-09-26",
-   "dateModified": "2026-12-07"
+   "dateModified": "2026-12-23"
   },
   {
    "@type": "Article",
@@ -61,7 +61,7 @@
     "@id": "https://predicttherace.com/f1-poule-puntentelling/#pagina"
    },
    "datePublished": "2026-09-26",
-   "dateModified": "2026-12-07",
+   "dateModified": "2026-12-23",
    "author": {
     "@id": "https://predicttherace.com/#maker"
    },
@@ -664,6 +664,16 @@
   .artikel .voorbeeld{background:var(--paneel);border:1px solid var(--lijn);border-left:3px solid var(--accent);
     border-radius:10px;padding:12px 16px}
   .artikel .tabel{margin:4px 0 16px}
+  /* Een bijschrift hoort bij de tabel, dus overflow:hidden met een ronde hoek
+     knipte de eerste letter van het bijschrift af en liet de kop vierkant
+     uitsteken. Hier krijgen de hoekcellen zelf de ronding. */
+  .artikel .tabel{overflow:visible}
+  .artikel .tabel>thead tr:first-child>:first-child{border-top-left-radius:15px}
+  .artikel .tabel>thead tr:first-child>:last-child{border-top-right-radius:15px}
+  .artikel .tabel>:last-child tr:last-child>:first-child{border-bottom-left-radius:15px}
+  .artikel .tabel>:last-child tr:last-child>:last-child{border-bottom-right-radius:15px}
+  .artikel .tabel tbody tr:hover{background:none}
+  .artikel .tabel tbody tr:hover>*{background:var(--accent-vlak)}
   .artikel .tabel td:last-child,.artikel .tabel th:last-child{text-align:left;width:auto}
   .artikel .tabel td:last-child{font-family:inherit;font-weight:600;font-size:16px;line-height:1.5}
   .artikel .faq{margin-top:6px}
@@ -743,7 +753,7 @@
       <li aria-current="page">Puntentelling voor een F1-poule</li>
     </ol></nav>
     <h1>Puntentelling voor een F1-poule</h1>
-    <p class="door">Door <a href="../over/" rel="author">Danny de Visser</a>, bijgewerkt op <time datetime="2026-12-07">7 december 2026</time></p>
+    <p class="door">Door <a href="../over/" rel="author">Danny de Visser</a>, bijgewerkt op <time datetime="2026-12-23">23 december 2026</time></p>
     <p class="kort inleiding">In een F1-poule krijg je punten voor elke coureur in je top 10, en hoe dichter hij bij jouw plek eindigt, hoe meer. Predict the Race geeft 5 punten voor precies goed, 3 bij één plek ernaast en 1 bij twee plekken ernaast. Alleen exact goed laten tellen klinkt streng en eerlijk, maar dan scoort bijna niemand en beslist geluk de stand.</p>
 
     <section class="vraag" id="systemen">
@@ -835,7 +845,7 @@
     </section>
     <section class="leesook">
       <h2>Lees ook</h2>
-      <ul><li><a href="../f1-poule-organiseren/">Een F1-poule organiseren</a></li><li><a href="../f1-poule-excel/">Een F1-poule bijhouden in Excel</a></li><li><a href="../#niveaus">Simpel, Klassiek of Gevorderd: welke vragen bij elk niveau horen</a></li><li><a href="../#faq">Veelgestelde vragen over de app</a></li></ul>
+      <ul><li><a href="../f1-poule-organiseren/">Een F1-poule organiseren</a></li><li><a href="../f1-poule-excel/">Een F1-poule bijhouden in Excel</a></li><li><a href="../f1-2026-voorspelbaarheid/">Hoe voorspelbaar was F1 in 2026?</a></li><li><a href="../#niveaus">Simpel, Klassiek of Gevorderd: welke vragen bij elk niveau horen</a></li><li><a href="../#faq">Veelgestelde vragen over de app</a></li></ul>
     </section>
     <div class="slotblok">
       <h2>Klaar om te beginnen?</h2>

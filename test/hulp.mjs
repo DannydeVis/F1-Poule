@@ -338,6 +338,11 @@ export async function startSite({ voorafAan, taal = null, toestemming = false, u
   // tel_pagina() bij Supabase. Die vangen we hier op in plaats van hem af te
   // breken: zo zien de tests wat er geteld wordt, en telt hij niet als "iets
   // van een andere website". Later geregistreerd, dus deze gaat voor.
+  //
+  // teller.js slaat een browser die door een programma wordt bestuurd over, en
+  // dat is Playwright ook. Hier doet de browser zich daarom voor als een gewone.
+  // Een test die de site zonder startSite() opent, telt dus nooit mee.
+  await context.addInitScript(() => Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false }));
   const tellers = [];
   const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*',
     'Access-Control-Allow-Methods': 'POST, OPTIONS' };

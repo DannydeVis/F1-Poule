@@ -1165,13 +1165,21 @@ Eerst de gratis app goed; daarna premium in twee stappen.
    een groot logo maakt de app zelf kleiner (PR #219).
    `schema.sql` moet één keer opnieuw in Supabase; zolang dat niet is gebeurd
    zegt het beheer dat bij Opslaan (PR #217, gemerged).
-2. **Betalen, wereldwijd**: via een Merchant of Record (Paddle of Lemon
-   Squeezy), die de btw, sales tax en GST per land en de facturen regelt.
-   Stripe is goedkoper maar laat de belasting per land bij Danny. Na betaling
-   zet een webhook (Supabase Edge Function) `premium tot <datum>` op de
-   poule. Wat Danny eerst regelt: een KvK-inschrijving, voorwaarden en een
-   aanvulling op de privacyverklaring. Prijsidee: € 2,99 per poule per
+2. **Betalen, wereldwijd**: via een Merchant of Record, die de btw, sales tax
+   en GST per land en de facturen regelt. Na betaling zet een webhook
+   (Supabase Edge Function) `premium tot <datum>` op de poule. Wat Danny eerst
+   regelt: een KvK-inschrijving (eenmalig 85,15 euro in 2026), voorwaarden en
+   een aanvulling op de privacyverklaring. Prijsidee: € 2,99 per poule per
    seizoen.
+   **Welke** (nagekeken op 23 december, via een zoekmachine): Lemon Squeezy
+   valt af. Het neemt sinds 16 november 2026 geen nieuwe verkopers meer aan en
+   stopt op 31 maart 2027. De opvolger is **Stripe Managed Payments** (Stripe
+   is de eigenaar): de kosten van Stripe plus 3,5 procent, en Stripe doet de
+   btw in ruim tachtig landen; verkopers uit Nederland kunnen erbij. **Paddle**
+   blijft de tweede keus: 5 procent plus 50 dollarcent per verkoop. Het vaste
+   bedrag weegt bij een kleine prijs zwaar: op € 2,99 gaat grofweg 13 tot 20
+   procent naar de betaaldienst, op € 9,95 nog 7 tot 10 procent. Vlak voor het
+   bouwen de tarieven op hun eigen site nakijken.
    **En vóór er betaald kan worden: OpenF1.** De data van OpenF1 valt onder
    CC BY-NC-SA 4.0: gratis, maar alleen voor niet-commercieel gebruik (de
    LICENSE in github.com/br-g/openf1; een commerciële licentie staat nergens

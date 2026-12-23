@@ -65,8 +65,16 @@
   }
  ],
  "pole": {
-  "gewonnen": 14,
-  "races": 23
+  "gewonnen": 15,
+  "races": 23,
+  "straffen": [
+   {
+    "ronde": 23,
+    "naam": "Las Vegas",
+    "snelste": "Kimi Antonelli",
+    "pole": "Max Verstappen"
+   }
+  ]
  },
  "races": [
   {
@@ -79,7 +87,10 @@
     "naam": "George RUSSELL",
     "team": "Mercedes"
    },
-   "pole": "63",
+   "pole": {
+    "nr": "63",
+    "naam": "George Russell"
+   },
    "punten": {
     "kwalificatie": 22,
     "stand": null,
@@ -97,7 +108,10 @@
     "naam": "Kimi ANTONELLI",
     "team": "Mercedes"
    },
-   "pole": "12",
+   "pole": {
+    "nr": "12",
+    "naam": "Kimi Antonelli"
+   },
    "punten": {
     "kwalificatie": 26,
     "stand": 13,
@@ -115,7 +129,10 @@
     "naam": "Kimi ANTONELLI",
     "team": "Mercedes"
    },
-   "pole": "12",
+   "pole": {
+    "nr": "12",
+    "naam": "Kimi Antonelli"
+   },
    "punten": {
     "kwalificatie": 27,
     "stand": 27,
@@ -133,7 +150,10 @@
     "naam": "Kimi ANTONELLI",
     "team": "Mercedes"
    },
-   "pole": "12",
+   "pole": {
+    "nr": "12",
+    "naam": "Kimi Antonelli"
+   },
    "punten": {
     "kwalificatie": 17,
     "stand": 7,
@@ -151,7 +171,10 @@
     "naam": "Kimi ANTONELLI",
     "team": "Mercedes"
    },
-   "pole": "63",
+   "pole": {
+    "nr": "63",
+    "naam": "George Russell"
+   },
    "punten": {
     "kwalificatie": 4,
     "stand": 12,
@@ -169,7 +192,10 @@
     "naam": "Kimi ANTONELLI",
     "team": "Mercedes"
    },
-   "pole": "12",
+   "pole": {
+    "nr": "12",
+    "naam": "Kimi Antonelli"
+   },
    "punten": {
     "kwalificatie": 12,
     "stand": 9,
@@ -187,7 +213,10 @@
     "naam": "Lewis HAMILTON",
     "team": "Ferrari"
    },
-   "pole": "63",
+   "pole": {
+    "nr": "63",
+    "naam": "George Russell"
+   },
    "punten": {
     "kwalificatie": 23,
     "stand": 15,
@@ -205,7 +234,10 @@
     "naam": "George RUSSELL",
     "team": "Mercedes"
    },
-   "pole": "63",
+   "pole": {
+    "nr": "63",
+    "naam": "George Russell"
+   },
    "punten": {
     "kwalificatie": 23,
     "stand": 7,
@@ -223,7 +255,10 @@
     "naam": "Charles LECLERC",
     "team": "Ferrari"
    },
-   "pole": "12",
+   "pole": {
+    "nr": "12",
+    "naam": "Kimi Antonelli"
+   },
    "punten": {
     "kwalificatie": 16,
     "stand": 16,
@@ -241,7 +276,10 @@
     "naam": "Kimi ANTONELLI",
     "team": "Mercedes"
    },
-   "pole": "12",
+   "pole": {
+    "nr": "12",
+    "naam": "Kimi Antonelli"
+   },
    "punten": {
     "kwalificatie": 16,
     "stand": 16,
@@ -259,7 +297,10 @@
     "naam": "Lando NORRIS",
     "team": "McLaren"
    },
-   "pole": "1",
+   "pole": {
+    "nr": "1",
+    "naam": "Lando Norris"
+   },
    "punten": {
     "kwalificatie": 23,
     "stand": 8,
@@ -277,7 +318,10 @@
     "naam": "Lando NORRIS",
     "team": "McLaren"
    },
-   "pole": "1",
+   "pole": {
+    "nr": "1",
+    "naam": "Lando Norris"
+   },
    "punten": {
     "kwalificatie": 22,
     "stand": 21,
@@ -295,7 +339,10 @@
     "naam": "Kimi ANTONELLI",
     "team": "Mercedes"
    },
-   "pole": "10",
+   "pole": {
+    "nr": "10",
+    "naam": "Pierre Gasly"
+   },
    "punten": {
     "kwalificatie": 13,
     "stand": 16,
@@ -313,7 +360,10 @@
     "naam": "Kimi ANTONELLI",
     "team": "Mercedes"
    },
-   "pole": "1",
+   "pole": {
+    "nr": "1",
+    "naam": "Lando Norris"
+   },
    "punten": {
     "kwalificatie": 21,
     "stand": 14,
@@ -331,7 +381,10 @@
     "naam": "George RUSSELL",
     "team": "Mercedes"
    },
-   "pole": "63",
+   "pole": {
+    "nr": "63",
+    "naam": "George Russell"
+   },
    "punten": {
     "kwalificatie": 17,
     "stand": 6,
@@ -349,7 +402,10 @@
     "naam": "Max VERSTAPPEN",
     "team": "Red Bull Racing"
    },
-   "pole": "3",
+   "pole": {
+    "nr": "3",
+    "naam": "Max Verstappen"
+   },
    "punten": {
     "kwalificatie": 16,
     "stand": 15,
@@ -367,7 +423,10 @@
     "naam": "Max VERSTAPPEN",
     "team": "Red Bull Racing"
    },
-   "pole": "3",
+   "pole": {
+    "nr": "3",
+    "naam": "Max Verstappen"
+   },
    "punten": {
     "kwalificatie": 18,
     "stand": 11,
@@ -385,7 +444,10 @@
     "naam": "Kimi ANTONELLI",
     "team": "Mercedes"
    },
-   "pole": "12",
+   "pole": {
+    "nr": "12",
+    "naam": "Kimi Antonelli"
+   },
    "punten": {
     "kwalificatie": 21,
     "stand": 30,
@@ -403,7 +465,10 @@
     "naam": "Max VERSTAPPEN",
     "team": "Red Bull Racing"
    },
-   "pole": "44",
+   "pole": {
+    "nr": "44",
+    "naam": "Lewis Hamilton"
+   },
    "punten": {
     "kwalificatie": 11,
     "stand": 14,
@@ -421,7 +486,10 @@
     "naam": "Lando NORRIS",
     "team": "McLaren"
    },
-   "pole": "1",
+   "pole": {
+    "nr": "1",
+    "naam": "Lando Norris"
+   },
    "punten": {
     "kwalificatie": 8,
     "stand": 14,
@@ -439,7 +507,14 @@
     "naam": "Max VERSTAPPEN",
     "team": "Red Bull Racing"
    },
-   "pole": "12",
+   "pole": {
+    "nr": "3",
+    "naam": "Max Verstappen"
+   },
+   "snelste": {
+    "nr": "12",
+    "naam": "Kimi Antonelli"
+   },
    "punten": {
     "kwalificatie": 4,
     "stand": 3,
@@ -457,7 +532,10 @@
     "naam": "Kimi ANTONELLI",
     "team": "Mercedes"
    },
-   "pole": "63",
+   "pole": {
+    "nr": "63",
+    "naam": "George Russell"
+   },
    "punten": {
     "kwalificatie": 19,
     "stand": 25,
@@ -475,7 +553,10 @@
     "naam": "Max VERSTAPPEN",
     "team": "Red Bull Racing"
    },
-   "pole": "6",
+   "pole": {
+    "nr": "6",
+    "naam": "Isack Hadjar"
+   },
    "punten": {
     "kwalificatie": 15,
     "stand": 24,

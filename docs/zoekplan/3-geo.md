@@ -178,9 +178,9 @@ Punt 4 lijkt tegen je eigen belang in te gaan. Het omgekeerde is waar: een assis
 
 Een assistent citeert graag een concreet getal met een jaartal en een bron. Staat dat getal alleen bij jou, dan word jij de bron. Predict the Race heeft alles al in huis: de puntentelling, OpenF1, en de telfuncties van de sync.
 
-### 3.1 "Hoe voorspelbaar was F1 in 2026?" (online in de week na Abu Dhabi, 6 december 2026)
+### 3.1 "Hoe voorspelbaar was F1 in 2026?" (online sinds 23 december 2026)
 
-**Stand (19 november):** als concept gebouwd. De cijfers uit de uitslagen in Supabase in plaats van rechtstreeks uit OpenF1 (dezelfde lijsten, die de sync uit OpenF1 haalt), en de kwalificatie in plaats van de startopstelling na straffen: die staat niet in de database, en dat staat als beperking op de pagina. Publiceren staat in BEDIENING §18, "De datapagina".
+**Stand (23 december):** online in NL en EN, met links vanaf de gids over de puntentelling en de racepagina's. De uitkomst: de kwalificatie als voorspelling gaf gemiddeld 17,1 van de 50 punten, de WK-stand 14,7, de vorige race 14,4 en een willekeurige top 10 5,7; wie van pole startte won 15 van de 23 races. De cijfers komen uit de uitslagen in Supabase in plaats van rechtstreeks uit OpenF1 (dezelfde lijsten, die de sync uit OpenF1 haalt). De voorspelling is de kwalificatie en niet de startopstelling na straffen; dat staat als beperking op de pagina. Wie van pole startte komt wel uit de startopstelling van OpenF1. Meer in BEDIENING §18, "De datapagina".
 
 Voor elke race van 2026 uitrekenen hoeveel punten een simpele voorspelling had opgeleverd, met de puntentelling van de app. De voorspellingen om tegen te meten:
 
@@ -269,7 +269,7 @@ extra's tegen betaling.
 
 Misschien iets voor jullie overzicht van F1-apps, als gratis alternatief
 voor een Excel-poule. Na dit seizoen heb ik ook uitgezocht hoe voorspelbaar
-2026 was: [link naar de datapagina].
+2026 was: https://predicttherace.com/f1-2026-voorspelbaarheid/
 
 Groet,
 Danny

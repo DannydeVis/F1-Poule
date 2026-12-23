@@ -13127,3 +13127,54 @@ En `jaarwisseling.test.mjs`: "de agenda houdt 2026" zakte sinds eind november
 ook op main. De finale in die test ligt vijf weken na vandaag, en dat is nu
 2027; de controle zag die race van 2026 aan voor een verzonnen 2027. Nu telt
 een datum in 2027 alleen als hij niet van een race van 2026 is.
+
+## De datapagina online, en de pole na een gridstraf (23 december)
+
+Danny stuurde twee schermafdrukken van TickTick met vijftien achterstallige
+taken: "Kan je dit zelf fixen". Twee ervan waren de datapagina.
+
+**Wat ik eerst naliep.** De uitslagen van Suzuka, Las Vegas en Abu Dhabi
+kloppen met formula1.com, en de telling van Suzuka (27) en Las Vegas (4) met
+de hand ook. Maar in Las Vegas was Antonelli de snelste in de kwalificatie en
+startte Verstappen van pole, door een gridstraf. De zin "wie op pole stond won
+14 van de 23 races" was dus fout: het zijn er 15. En op de racepagina van Las
+Vegas stond in zeven talen dat de pole van Antonelli was.
+
+**Wat er verandert.**
+
+- `scripts/circuits.mjs` haalt de pole uit `starting_grid` van OpenF1 (bij de
+  sessie van de kwalificatie, met de straffen erin) in plaats van uit de
+  uitslag van de kwalificatie. Was iemand anders de snelste, dan staat die er
+  als `snelste` bij. Sinds 2023 vier keer: Spa 2023 en 2024, Qatar 2024 en Las
+  Vegas 2026. Nagelopen voor alle 93 races met een nieuwe stand van
+  `scripts/verkennen.mjs` (Actions, "OpenF1 verkennen", **start** aan).
+- De racepagina's nemen de pole uit `circuits.json`, zeggen bij een gridstraf
+  wie de snelste was en wie van pole startte, en zeggen niets over de pole
+  zolang het bestand de race nog niet heeft. Erbij in zeven talen: in de app
+  telt voor de vraag "Pole position" de snelste in de kwalificatie. Dat was al
+  zo en blijft zo.
+- De datapagina staat online (`STATISTIEK_LIVE`), in het Nederlands en Engels:
+  met een grafiek van alle races, de bekende plaatsnamen (Abu Dhabi, niet Yas
+  Marina), links naar de racepagina's en terug, een zin over de Grand Prix van
+  Bahrein in Maleisië, en zonder de kolom die 23 keer 5,7 zei. De grafiek is er
+  ook als plaatje om te delen (`scripts/maak-statistiekbeeld.mjs`).
+
+**Onderweg gevonden.**
+
+- `teller.js` telde onze eigen testrondes op GitHub als bezoek: tests die een
+  pagina openen zonder `startSite()` (de racepagina's, de premiumpagina, de
+  privacypagina) kwamen gewoon bij `tel_pagina()` in productie uit. In november
+  ongeveer 490 van de 1153. Nu slaat hij een browser met `navigator.webdriver`
+  over; `startSite()` zet dat uit, zodat de teller zelf getest blijft.
+- Elke tabel met een bijschrift op de site: `overflow:hidden` met een ronde
+  hoek knipte de eerste letter van het bijschrift af en liet de kop vierkant
+  uitsteken. De hoekcellen krijgen nu zelf de ronding.
+- Lemon Squeezy, een van de twee betaaldiensten in het plan voor premium, stopt
+  op 31 maart 2027. ROUTEKAART noemt nu Stripe Managed Payments, met Paddle als
+  tweede keus.
+- `TEGELIJK=4 node test/draai-alles.mjs` draait vier testbestanden naast elkaar.
+
+**Tests.** `circuits.test.mjs` (pole van de startopstelling, een gridstraf,
+zonder startopstelling), `racepaginas.test.mjs` (deel 12), `statistiek.test.mjs`
+en `statistiekpagina.test.mjs` (de pagina online, de grafiek, het plaatje),
+`racepagina-links.test.mjs` (een automatische browser telt niet).

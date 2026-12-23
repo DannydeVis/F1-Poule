@@ -46,7 +46,7 @@
     "@id": "https://predicttherace.com/en/races/2026/sao-paulo/#kruimel"
    },
    "datePublished": "2026-09-27",
-   "dateModified": "2026-12-07",
+   "dateModified": "2026-12-23",
    "about": {
     "@id": "https://predicttherace.com/en/races/2026/sao-paulo/#race"
    }
@@ -621,6 +621,16 @@
   .artikel .voorbeeld{background:var(--paneel);border:1px solid var(--lijn);border-left:3px solid var(--accent);
     border-radius:10px;padding:12px 16px}
   .artikel .tabel{margin:4px 0 16px}
+  /* Een bijschrift hoort bij de tabel, dus overflow:hidden met een ronde hoek
+     knipte de eerste letter van het bijschrift af en liet de kop vierkant
+     uitsteken. Hier krijgen de hoekcellen zelf de ronding. */
+  .artikel .tabel{overflow:visible}
+  .artikel .tabel>thead tr:first-child>:first-child{border-top-left-radius:15px}
+  .artikel .tabel>thead tr:first-child>:last-child{border-top-right-radius:15px}
+  .artikel .tabel>:last-child tr:last-child>:first-child{border-bottom-left-radius:15px}
+  .artikel .tabel>:last-child tr:last-child>:last-child{border-bottom-right-radius:15px}
+  .artikel .tabel tbody tr:hover{background:none}
+  .artikel .tabel tbody tr:hover>*{background:var(--accent-vlak)}
   .artikel .tabel td:last-child,.artikel .tabel th:last-child{text-align:left;width:auto}
   .artikel .tabel td:last-child{font-family:inherit;font-weight:600;font-size:16px;line-height:1.5}
   .artikel .faq{margin-top:6px}
@@ -701,7 +711,7 @@
       <li aria-current="page">São Paulo Grand Prix 2026</li>
     </ol></nav>
     <h1>São Paulo Grand Prix 2026</h1>
-    <p class="door">By <a href="../../../../en/about/" rel="author">Danny de Visser</a>, updated <time datetime="2026-12-07">December 7, 2026</time></p>
+    <p class="door">By <a href="../../../../en/about/" rel="author">Danny de Visser</a>, updated <time datetime="2026-12-23">December 23, 2026</time></p>
     <p class="kort inleiding">The São Paulo Grand Prix 2026 is held in São Paulo (Interlagos), and the race starts on Sunday, November 8 at 17:00 UTC. Below are the times of every session, the 2025 top 10 and how often the safety car came out here, to help with your prediction in Predict the Race.</p>
 
     <section class="vraag" id="times">
@@ -758,7 +768,7 @@
 
     <section class="vraag" id="pole">
       <h2>How often does the polesitter win in São Paulo?</h2>
-      <p class="kort">In São Paulo, the polesitter won 3 of the 4 races since 2023; across all circuits it was 57 of 93. In Predict the Race, pole position and the winner are two separate questions, worth 10 and 25 points.</p>
+      <p class="kort">In São Paulo, the polesitter won 3 of the 4 races since 2023; across all circuits it was 56 of 93. In Predict the Race, pole position and the winner are two separate questions, worth 10 and 25 points. For pole, the fastest driver in qualifying counts there, even with a grid penalty.</p>
       <table class="tabel compact">
         <caption>Pole position and winner in São Paulo by year (source: OpenF1)</caption>
         <thead><tr><th scope="col">Year</th><th scope="col">Pole</th><th scope="col">Winner</th></tr></thead>
@@ -767,7 +777,7 @@
     </section>
     <section class="leesook">
       <h2>Read next</h2>
-      <ul><li><a href="../../../../en/races/">F1 races 2026</a></li><li><a href="../../../../en/f1-prediction-scoring-system/">F1 prediction scoring systems</a></li><li><a href="../../../../en/#hoe">How Predict the Race works</a></li></ul>
+      <ul><li><a href="../../../../en/races/">F1 races 2026</a></li><li><a href="../../../../en/f1-prediction-scoring-system/">F1 prediction scoring systems</a></li><li><a href="../../../../en/how-predictable-was-f1-2026/">How predictable was F1 in 2026?</a></li><li><a href="../../../../en/#hoe">How Predict the Race works</a></li></ul>
     </section>
     <div class="slotblok">
       <h2>Predict the São Paulo GP</h2>
