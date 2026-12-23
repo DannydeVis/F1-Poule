@@ -38,6 +38,11 @@
 //      van de repo door de generator: de punten uit de app in het korte
 //      antwoord, de tabellen, en in de browser leesbaar en passend op 360
 //      pixels.
+//  12. De pole bij "wie won" is wie er van plek 1 startte (circuits.json), niet
+//      de snelste in de kwalificatie (23 december: op de pagina van Las Vegas
+//      stond dat de pole van Antonelli was, maar die had een gridstraf). Na zo'n
+//      straf staan ze er allebei; staat de race nog niet in circuits.json, dan
+//      zegt de zin niets over de pole.
 
 import { readFileSync, writeFileSync, cpSync, mkdtempSync, rmSync, existsSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -166,6 +171,35 @@ check('de racepagina\'s zijn er in alle zeven talen van de voorpagina', JSON.str
   check('de tabel: per jaar pole en winnaar, zonder het jaar waarin een van de twee ontbreekt',
     JSON.stringify(pnl?.tabel?.rijen) === JSON.stringify([['2023', 'Coureur 1', 'Coureur 1'], ['2024', 'Coureur 4', 'Coureur 1']])
       && pnl.tabel.kop.join() === 'Jaar,Pole,Winnaar' && pen.tabel.kop.join() === 'Year,Pole,Winner', JSON.stringify(pnl?.tabel?.rijen));
+  check('en wat de app bij de vraag Pole position telt: de snelste in de kwalificatie, ook na een gridstraf',
+    /Voor de pole telt daar de snelste in de kwalificatie, ook als die een gridstraf krijgt\./.test(pnl?.kort)
+      && /For pole, the fastest driver in qualifying counts there, even with a grid penalty\./.test(pen?.kort)
+      && RACE_TALEN.every((c) => metCijfers.talen[c].secties.find((x) => x.id === 'pole').kort.split(/\s+/).length <= 80), pnl?.kort);
+
+  // 12. de pole bij "wie won": van de startopstelling (circuits.json), niet van
+  // de top 10 van de kwalificatie. Coureur 1 won, voor 2 en 3.
+  const metStart = (extra) => bouwRacepaginas({ ...data, races: [race(a.slug, a.circuit)] },
+    { ...circuits, circuits: [circuit(a.circuit, [extra])] })[0];
+  const wieWon = (pg, c) => pg.talen[c].secties.find((x) => x.id === IDS[c].vorig).kort;
+  const start = (pole, snelste) => ({ ...pr(2025, pole, '1'), datum: '2025-10-05', ...(snelste ? { snelste: { nr: snelste, naam: `Coureur ${snelste}` } } : {}) });
+  const vanPole = metStart(start('1'));
+  const andereMan = metStart(start('4'));
+  const strafWinst = metStart(start('1', '2'));
+  const strafVerlies = metStart(start('4', '1'));
+  const nogNiet = metStart(pr(2024, '1', '1'));
+  check('de winnaar vanaf pole, of wie er dan van pole startte',
+    /^Coureur 1 \(Team\) won de .* van 2025 vanaf pole position, voor Coureur 2 en Coureur 3\. Hieronder/.test(wieWon(vanPole, 'nl'))
+      && / voor Coureur 2 en Coureur 3\. De pole position was van Coureur 4\. Hieronder/.test(wieWon(andereMan, 'nl'))
+      && RACE_TALEN.every((c) => !wieWon(vanPole, c).includes('Coureur 4') && wieWon(andereMan, c).includes('Coureur 4')), wieWon(andereMan, 'nl'));
+  check('na een gridstraf wie de snelste was en wie van pole startte, ook als de winnaar van pole startte, in elke taal',
+    /vanaf pole position, voor Coureur 2 en Coureur 3\. Coureur 2 was de snelste in de kwalificatie, maar door een gridstraf startte Coureur 1 van pole\. Hieronder/.test(wieWon(strafWinst, 'nl'))
+      && /ahead of Coureur 2 and Coureur 3\. Coureur 1 was fastest in qualifying, but a grid penalty put Coureur 4 on pole\. Below/.test(wieWon(strafVerlies, 'en'))
+      && RACE_TALEN.every((c) => wieWon(strafWinst, c).length > wieWon(vanPole, c).length + 40 && wieWon(strafVerlies, c).includes('Coureur 4')
+        && !/[{}]/.test(wieWon(strafWinst, c) + wieWon(strafVerlies, c) + wieWon(vanPole, c)) && wieWon(strafWinst, c).split(/\s+/).length <= 80),
+    `${wieWon(strafWinst, 'nl')} | ${wieWon(strafVerlies, 'en')}`);
+  check('staat de race nog niet in circuits.json, dan niets over de pole',
+    RACE_TALEN.every((c) => !/pole/i.test(wieWon(nogNiet, c)) && wieWon(nogNiet, c).includes('Coureur 3')), wieWon(nogNiet, 'nl'));
+
   const oud = { ...circuits, circuits: circuits.circuits.map((c) => ({ ...c, perRace: c.perRace.map(({ jaar, datum, sessie, safetyCars, rodeVlag }) => ({ jaar, datum, sessie, safetyCars, rodeVlag })) })) };
   const zonder = bouwRacepaginas({ ...data, races: [race(a.slug, a.circuit)] }, oud)[0];
   const alleenOnbekend = bouwRacepaginas({ ...data, races: [race(a.slug, a.circuit)] },
@@ -264,6 +298,17 @@ if (!RACEDATA) {
     : 'circuits.json heeft nog geen pole en winnaar: nergens een sectie over de polesitter', fout.pole.length === 0, fout.pole.slice(0, 3).join(' | '));
   check('de vrije trainingen alleen tijdens het weekend, met de top 10 zoals in de gegevens',
     fout.training.length === 0, fout.training.slice(0, 3).join(' | '));
+  // 12. Las Vegas 2026: Antonelli de snelste, Verstappen van pole en de winnaar
+  // (formula1.com). Spa 2023 en 2024 en Qatar 2024 hadden ook een gridstraf.
+  const straffen = CIRCUITDATA.circuits.flatMap((c) => c.perRace).filter((x) => x.snelste).map((x) => `${x.datum} ${x.snelste.naam} > ${x.pole.naam}`).sort();
+  check('de vier races sinds 2023 waar een gridstraf de pole verschoof', ['2023-07-30 Max Verstappen > Charles Leclerc', '2024-07-28 Max Verstappen > Charles Leclerc',
+    '2024-12-01 Max Verstappen > George Russell', '2026-11-22 Kimi Antonelli > Max Verstappen'].every((x) => straffen.includes(x)), straffen.join(' | '));
+  const vegas = paginas.find((pg) => pg.id === 'race-las-vegas');
+  if (vegas && RACE_JAAR === 2026) {
+    const t = ontdoe(sectie(lees(vegas.talen.nl.pad), 'uitslag'));
+    check('Las Vegas: Verstappen won vanaf pole, en Antonelli was de snelste in de kwalificatie',
+      t.includes('Max Verstappen (Red Bull Racing) won') && t.includes('vanaf pole position') && t.includes('Kimi Antonelli was de snelste in de kwalificatie, maar door een gridstraf startte Max Verstappen van pole.'), t.slice(0, 330));
+  }
 
   // ---- 6. het overzicht en de links ernaartoe ----------------------------------------------
   const overzicht = RACEPAGINAS.find((pg) => pg.id === 'races');

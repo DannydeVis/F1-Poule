@@ -54,12 +54,18 @@ const coureur = (x) => x.naam ?? x.code ?? `#${x.nr}`;
 const metTeam = (x) => (x.team ? `${coureur(x)} (${x.team})` : coureur(x));
 
 // "George Russell (Mercedes) won ... voor Max Verstappen en Lando Norris."
-function winnaarZin(T, top, namen, jaar) {
+// start: de race in circuits.json, met wie er van pole startte en, na een
+// gridstraf, wie de snelste was in de kwalificatie. De top 10 van de kwalificatie
+// zegt dat niet: in Las Vegas 2026 was Antonelli de snelste en startte
+// Verstappen van pole. Staat de race er nog niet in (circuits.json volgt de
+// ochtend na de race), dan zegt de zin niets over de pole.
+function winnaarZin(T, top, namen, jaar, start) {
   const [w, t2, t3] = top.race;
-  const pole = top.kwalificatie?.[0];
+  const pole = start?.pole ?? null;
+  const straf = pole && start.snelste ? vul(T.uitslag.straf, { snelste: coureur(start.snelste), pole: coureur(pole) }) : '';
   const v = { ...namen, winnaar: coureur(w), team: w.team ?? '', tweede: coureur(t2), derde: coureur(t3), jaar };
-  if (pole && pole.nr === w.nr) return vul(T.uitslag.poleWinnaar, v);
-  return vul(T.uitslag.kort, { ...v, pole: pole ? vul(T.uitslag.pole, { pole: coureur(pole) }) : '' });
+  if (pole && pole.nr === w.nr) return vul(T.uitslag.poleWinnaar, { ...v, straf });
+  return vul(T.uitslag.kort, { ...v, pole: straf || (pole ? vul(T.uitslag.pole, { pole: coureur(pole) }) : '') });
 }
 
 function topTabellen(T, top, jaar) {
@@ -154,6 +160,7 @@ export function racePagina(cfg, r, circuits, spelers = null) {
   const kwali = r.sessies.find((s) => s.naam === 'Qualifying');
   const sprint = r.sessies.find((s) => s.naam === 'Sprint');
   const circuit = circuits?.circuits.find((c) => c.circuit === cfg.circuit);
+  const startOp = (datum) => circuit?.perRace.find((x) => x.datum === datum);
   const talen = {};
   for (const code of RACE_TALEN) {
     const T = RACE_TEKST[code];
@@ -191,7 +198,7 @@ export function racePagina(cfg, r, circuits, spelers = null) {
     }
     if (r.uitslag?.race?.length >= 3) {
       secties.push({ id: ids.uitslag, vraag: vul(T.uitslag.vraag, { ...v, jaar: RACE_JAAR }),
-        kort: winnaarZin(T, r.uitslag, v, RACE_JAAR), tabellen: topTabellen(T, r.uitslag, RACE_JAAR) });
+        kort: winnaarZin(T, r.uitslag, v, RACE_JAAR, startOp(String(race.start).slice(0, 10))), tabellen: topTabellen(T, r.uitslag, RACE_JAAR) });
       // Na het weekend: hoe de spelers het voorspelden.
       const sp = spelersVan(spelers, race.sessie);
       const blok = sp && spelersSectie(code, T, v, sp);
@@ -199,7 +206,7 @@ export function racePagina(cfg, r, circuits, spelers = null) {
     }
     if (r.vorige.race.length >= 3) {
       secties.push({ id: ids.vorig, vraag: vul(T.uitslag.vraagVorig, { ...v, jaar: r.vorige.jaar }),
-        kort: winnaarZin(T, r.vorige, v, r.vorige.jaar), tabellen: topTabellen(T, r.vorige, r.vorige.jaar) });
+        kort: winnaarZin(T, r.vorige, v, r.vorige.jaar, startOp(r.vorige.datum)), tabellen: topTabellen(T, r.vorige, r.vorige.jaar) });
     }
     if (circuit) {
       const s = T.safety;
@@ -244,7 +251,9 @@ export function racePagina(cfg, r, circuits, spelers = null) {
     id: `race-${cfg.slug}`,
     soort: 'race',
     kruimel: 'races',
-    verwant: ['races', 'puntentelling'],
+    // De datapagina (scripts/statistiekpagina.mjs) alleen als die online staat,
+    // in de talen waarin hij er is.
+    verwant: ['races', 'puntentelling', 'voorspelbaarheid-2026'],
     // Voor de SportsEvent in de JSON-LD: het hele weekend, van de eerste
     // sessie (de meeting van OpenF1) tot het einde van de race.
     evenement: { start: r.start ?? r.sessies[0].start, eind: race.eind ?? race.start, baan: cfg.baan,

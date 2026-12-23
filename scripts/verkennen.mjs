@@ -13,6 +13,7 @@
  *   COUREURS=Monza node scripts/verkennen.mjs wie reed er, quali naast race
  *   KALENDER=1 node scripts/verkennen.mjs    de kalender, met wat eruit springt
  *   JAAR=2025 node scripts/verkennen.mjs     een seizoen dat al af is
+ *   START=1 node scripts/verkennen.mjs       wie de kwalificatie won naast wie van pole startte
  *
  * Er is geen sleutel voor nodig: OpenF1 is openbaar.
  */
@@ -368,6 +369,44 @@ async function kalenderproef() {
     console.log(`  ${x.r.location} (${x.r.session_key}) springt ${x.sprong}`
       + ` — dat is ${Math.round(Math.abs(x.sprong) / midden)}x de normale afstand`);
   }
+}
+
+/**
+ * Is de snelste van de kwalificatie ook wie van pole startte?
+ *
+ * Aanleiding (23 december 2026): in Las Vegas was Antonelli de snelste, maar
+ * hij kreeg een gridstraf en Verstappen startte van pole. Onze racepagina's
+ * nemen de uitslag van de kwalificatie. OpenF1 heeft ook starting_grid: staat
+ * de straf daarin, dan kan de site het zelf goed doen. Alle races sinds 2023.
+ */
+async function startproef() {
+  console.log('\n=== snelste in de kwalificatie | eerste op starting_grid ===');
+  for (let jaar = 2023; jaar <= JAAR; jaar++) {
+    const rs = await haal(`sessions?year=${jaar}&session_name=Race`);
+    await wacht(900);
+    const qs = await haal(`sessions?year=${jaar}&session_name=Qualifying`);
+    await wacht(900);
+    if (isFout(rs) || isFout(qs)) { console.log(`  ${jaar}: FOUT ${rs.fout ?? qs.fout}`); continue; }
+    for (const r of rs.sort((a, b) => new Date(a.date_start) - new Date(b.date_start))) {
+      if (new Date(r.date_start).getTime() > Date.now() - 3 * 3600e3) continue;
+      const q = qs.find((x) => x.meeting_key === r.meeting_key);
+      const uitslag = q ? await haal(`session_result?session_key=${q.session_key}`) : [];
+      await wacht(900);
+      const start = await haal(`starting_grid?meeting_key=${r.meeting_key}`);
+      await wacht(900);
+      const snelste = isFout(uitslag) ? `FOUT ${uitslag.fout}` : uitslag.find((x) => x.position === 1)?.driver_number ?? '-';
+      const eersten = isFout(start) ? `FOUT ${start.fout}`
+        : start.filter((x) => x.position === 1).map((x) => `${x.driver_number} (sessie ${x.session_key})`).join(', ') || '-';
+      const anders = !isFout(start) && !start.some((x) => x.position === 1 && x.driver_number === snelste);
+      console.log(`  ${String(r.date_start).slice(0, 10)}  ${String(r.location).padEnd(20)} ${String(snelste).padEnd(5)} | ${eersten}`
+        + `  (race ${r.session_key}, kwali ${q?.session_key ?? '-'}, ${isFout(start) ? 0 : start.length} rijen)${anders ? '   <- ANDERS' : ''}`);
+    }
+  }
+}
+
+if (process.env.START) {
+  await startproef();
+  process.exit(0);
 }
 
 if (process.env.KALENDER) {

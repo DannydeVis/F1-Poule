@@ -13,8 +13,9 @@
  *                 staat met kans 1/n op elke plek, dus de verwachting is de som
  *                 van de plekpunten gedeeld door n (met 20 of meer finishers
  *                 125 gedeeld door n). Elke run dezelfde uitkomst.
- *   kwalificatie  de uitslag van de kwalificatie. Niet de startopstelling na
- *                 straffen: die staat niet in de database (zie BEPERKINGEN).
+ *   kwalificatie  de uitslag van de kwalificatie, zoals je hem op zaterdag
+ *                 ziet. Niet de startopstelling na gridstraffen; dat staat als
+ *                 beperking op de pagina.
  *   stand         de WK-stand vóór de race, uit de uitslagen van de races en
  *                 sprints ervoor (25-18-15-12-10-8-6-4-2-1 en 8-7-6-5-4-3-2-1);
  *                 bij gelijke punten telt wie vaker hoger eindigde.
@@ -23,6 +24,11 @@
  * De uitslagen komen uit de tabel races in Supabase, waar de sync ze uit
  * OpenF1 zet (dezelfde lijsten waarmee de app de punten geeft). De tabel is
  * openbaar te lezen met de publieke sleutel uit app/index.html.
+ *
+ * Wie er van pole startte, komt uit site/data/circuits.json
+ * (scripts/circuits.mjs, de startopstelling van OpenF1): na een gridstraf is
+ * dat niet de snelste in de kwalificatie. De workflow maakt dat bestand vlak
+ * voor dit script. Een race die er niet in staat, telt bij pole niet mee.
  *
  *   node scripts/statistiek.mjs          ophalen en site/data/statistiek-2026.json schrijven
  *   DROOG=1 node scripts/statistiek.mjs  alleen in de log
@@ -44,6 +50,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const wortel = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const STATISTIEK_JAAR = 2026;
 export const BESTAND = join('site', 'data', `statistiek-${STATISTIEK_JAAR}.json`);
+const CIRCUITS = join('site', 'data', 'circuits.json');
 export const SOORTEN = ['kwalificatie', 'stand', 'vorige', 'willekeurig'];
 
 // De plekpunten van de app: max(0, 5 - 2 × verschil). Het maximum voor een
@@ -52,6 +59,16 @@ export const plekPunten = (voorspeld, echt) => Math.max(0, 5 - 2 * Math.abs(voor
 export const MAX = 10 * plekPunten(0, 0);
 export const RACEPUNTEN = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1];
 export const SPRINTPUNTEN = [8, 7, 6, 5, 4, 3, 2, 1];
+
+/**
+ * De plaats zoals een lezer hem kent. De database noemt een race naar wat OpenF1
+ * als plaats geeft, en dat is soms de baan (Yas Marina, Marina Bay) of de
+ * gemeente (Miami Gardens). Op de pagina en in de CSV staat de naam waar de race
+ * om bekend is.
+ */
+const PLAATS = { 'Marina Bay': 'Singapore', 'Miami Gardens': 'Miami', 'Monte Carlo': 'Monaco', 'Yas Marina': 'Abu Dhabi',
+  'Spa-Francorchamps': 'Spa', 'Mexico City': { nl: 'Mexico-Stad' } };
+export const plaats = (naam, code = 'en') => (typeof PLAATS[naam] === 'string' ? PLAATS[naam] : PLAATS[naam]?.[code] ?? naam);
 
 const lijst = (x) => (Array.isArray(x) ? x.map(String) : []);
 const een = (x) => Math.round(x * 10) / 10;
@@ -108,8 +125,9 @@ const gereden = (r) => !r.afgelast && lijst(r.race_result).length > 0;
  * @param rijen  [{round, name, country, afgelast, deadline_race, drivers,
  *               quali_result, race_result, sprint_result}]
  * @param coureurs  {nr: {naam, team}}
+ * @param polen  {datum: {pole: {nr, naam}, snelste?: {nr, naam}}}, zie polenUit()
  */
-export function voorspelbaarheid(rijen, coureurs = {}, jaar = STATISTIEK_JAAR) {
+export function voorspelbaarheid(rijen, coureurs = {}, polen = {}, jaar = STATISTIEK_JAAR) {
   const races = [...rijen].filter((r) => r.season === undefined || r.season === jaar).sort((a, b) => a.round - b.round);
   const uit = [];
   for (const r of races.filter(gereden)) {
@@ -118,13 +136,16 @@ export function voorspelbaarheid(rijen, coureurs = {}, jaar = STATISTIEK_JAAR) {
     const n = lijst(r.drivers).length || lijst(r.quali_result).length;
     const q = lijst(r.quali_result);
     const winnaar = lijst(r.race_result)[0];
+    const datum = String(r.deadline_race ?? '').slice(0, 10) || null;
+    const start = polen[datum] ?? null;
     uit.push({
       ronde: r.round,
       naam: r.name,
       land: r.country ?? null,
-      datum: String(r.deadline_race ?? '').slice(0, 10) || null,
+      datum,
       winnaar: { nr: winnaar, naam: coureurs[winnaar]?.naam ?? null, team: coureurs[winnaar]?.team ?? null },
-      pole: q[0] ?? null,
+      pole: start?.pole ?? null,
+      ...(start?.snelste ? { snelste: start.snelste } : {}),
       punten: {
         kwalificatie: q.length ? punten(q, r.race_result) : null,
         stand: eerder.length ? punten(stand(eerder), r.race_result) : null,
@@ -153,16 +174,21 @@ export function voorspelbaarheid(rijen, coureurs = {}, jaar = STATISTIEK_JAAR) {
     gemiddeld,
     best,
     slechtst,
-    pole: { gewonnen: metPole.filter((x) => x.pole === x.winnaar.nr).length, races: metPole.length },
+    // straffen: waar de snelste in de kwalificatie niet van pole startte.
+    pole: { gewonnen: metPole.filter((x) => x.pole.nr === x.winnaar.nr).length, races: metPole.length,
+      straffen: metPole.filter((x) => x.snelste).map((x) => ({ ronde: x.ronde, naam: x.naam, snelste: x.snelste.naam, pole: x.pole.naam })) },
     races: uit,
   };
 }
+
+/** "Max VERSTAPPEN" uit OpenF1 wordt "Max Verstappen". */
+export const netjes = (naam) => (naam ? naam.replace(/\b([A-ZÀ-Ý])([A-ZÀ-Ý'-]+)\b/g, (_, a, b) => a + b.toLowerCase()) : naam);
 
 /** De CSV voor de site: per race een regel, met de punten van elke voorspelling. */
 export function csv(data) {
   const kop = ['round', 'race', 'date', 'winner', 'qualifying', 'standings_before', 'previous_race', 'random_expected'];
   const veld = (v) => (v === null || v === undefined ? '' : /[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v));
-  return `${[kop, ...data.races.map((r) => [r.ronde, r.naam, r.datum, r.winnaar.naam ?? r.winnaar.nr,
+  return `${[kop, ...data.races.map((r) => [r.ronde, plaats(r.naam), r.datum, netjes(r.winnaar.naam) ?? r.winnaar.nr,
     r.punten.kwalificatie, r.punten.stand, r.punten.vorige, r.punten.willekeurig])]
     .map((rij) => rij.map(veld).join(',')).join('\n')}\n`;
 }
@@ -187,6 +213,12 @@ export async function haalRijen(jaar = STATISTIEK_JAAR) {
   return res.json();
 }
 
+/** Per racedag wie er van pole startte, uit circuits.json. */
+export function polenUit(circuits) {
+  return Object.fromEntries((circuits?.circuits ?? []).flatMap((c) => c.perRace ?? []).filter((x) => x.pole)
+    .map((x) => [x.datum, { pole: x.pole, ...(x.snelste ? { snelste: x.snelste } : {}) }]));
+}
+
 /** De rijen zoals voorspelbaarheid() ze wil, met de namen apart. */
 export function splits(rijen) {
   const coureurs = {};
@@ -201,9 +233,11 @@ export function splits(rijen) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const { races, coureurs } = splits(await haalRijen());
-  const data = voorspelbaarheid(races, coureurs);
+  const pad = join(wortel, CIRCUITS);
+  const data = voorspelbaarheid(races, coureurs, existsSync(pad) ? polenUit(JSON.parse(readFileSync(pad, 'utf8'))) : {});
   const tekst = `${JSON.stringify(data, null, 1)}\n`;
-  console.log(`${data.gereden} races, laatste: ${data.laatste?.naam ?? 'geen'}`);
+  console.log(`${data.gereden} races, laatste: ${data.laatste?.naam ?? 'geen'}; van pole gewonnen: ${data.pole.gewonnen} van ${data.pole.races}`);
+  for (const x of data.pole.straffen) console.log(`  gridstraf in ${x.naam}: ${x.snelste} de snelste, ${x.pole} van pole`);
   for (const s of SOORTEN) console.log(`  ${s}: ${data.gemiddeld[s]?.gemiddeld ?? '-'} van ${MAX} (${data.gemiddeld[s]?.races ?? 0} races)`);
   for (const r of data.races) {
     console.log(`  ${String(r.ronde).padStart(2)} ${r.naam.padEnd(18)} kwali ${String(r.punten.kwalificatie).padStart(4)}  stand ${String(r.punten.stand).padStart(4)}  vorige ${String(r.punten.vorige).padStart(4)}  willekeurig ${r.punten.willekeurig}`);
@@ -211,8 +245,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   if (process.env.DROOG) {
     console.log('\nDROOG: niets weggeschreven');
   } else {
-    const pad = join(wortel, BESTAND);
-    mkdirSync(dirname(pad), { recursive: true });
-    if (!existsSync(pad) || readFileSync(pad, 'utf8') !== tekst) writeFileSync(pad, tekst);
+    const doel = join(wortel, BESTAND);
+    mkdirSync(dirname(doel), { recursive: true });
+    if (!existsSync(doel) || readFileSync(doel, 'utf8') !== tekst) writeFileSync(doel, tekst);
   }
 }

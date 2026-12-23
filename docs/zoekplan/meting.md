@@ -40,6 +40,18 @@ Nagelopen op dezelfde dag:
   `http://predicttherace.com` komen uit op `https://predicttherace.com/`
 - in Search Console indexering aangevraagd voor `/` en `/en/`
 
+## Eigen cijfers
+
+Uit onze eigen database, dus zonder Google en zonder cookies (BEDIENING §16).
+De workflow "Zoekcijfers" zet de regel van deze maand er elke maandag zelf neer
+(`scripts/eigencijfers.mjs`); een opmerking die je erachter zet, blijft staan.
+
+| maand | nieuwe poules | nieuwe spelers | bezoeken site | bezoeken app | opmerking |
+|---|---|---|---|---|---|
+| okt 2026 | 7 | 11 | (geteld vanaf 2 november) | 484 | |
+| nov 2026 | 9 | 31 | ongeveer 660 | 674 | er staan er 1153 in de database, maar zo'n 490 daarvan zijn van onze eigen testrondes op GitHub: 36 rondes van elk ongeveer 14. Sinds 23 december telt teller.js een automatische browser niet meer mee |
+| dec 2026 (tot en met de 23e) | 16 | 23 | 449 | 304 | laatste race op 6 december; de site houdt ook daarna rond de 20 bezoeken per dag |
+
 ## SEO
 
 Per maand: geïndexeerde URL's, vertoningen en klikken, en hoeveel daarvan

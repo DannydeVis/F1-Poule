@@ -1610,18 +1610,23 @@ the Race commercieel.
 
   > Hello, I make Predict the Race (predicttherace.com), a free F1 prediction
   > game for groups of friends. It uses the historical OpenF1 endpoints
-  > (sessions, drivers, session_result, laps, pit and race_control), credited
-  > on the site and in the app as "Results via OpenF1 (CC BY-NC-SA 4.0)".
-  > Playing is and will stay free. I would like to offer optional paid extras
+  > (sessions, drivers, session_result, starting_grid, laps, pit and
+  > race_control), credited on the site and in the app as "Results via OpenF1
+  > (CC BY-NC-SA 4.0)". Playing is and will stay free.
+  >
+  > I have two questions. First, I would like to offer optional paid extras
   > for big leagues and companies, such as team standings, custom questions
-  > and a league logo. I would also like to put a voluntary tip link on the
-  > website, so players who enjoy the game can support it. Since that would
-  > be commercial use, I would like to ask for your permission, or for a
-  > commercial license. Is that possible, and on what terms? Kind regards,
-  > Danny de Visser
+  > and a league logo, and to put a voluntary tip link on the website. Since
+  > that would be commercial use, I would like to ask for your permission, or
+  > for a commercial license. Is that possible, and on what terms? Second,
+  > could the app use your real-time data to show a live league table during a
+  > race ("if the race ended now, you would be second"), and what would that
+  > cost?
+  >
+  > Kind regards, Danny de Visser
 
   De zin over de fooienpot staat erin sinds 17 november (ROUTEKAART,
-  "Een fooienpot, later").
+  "Een fooienpot, later"), de vraag over live data sinds 23 december.
 
 - Overstappen helpt niet: Jolpica (de opvolger van Ergast) heeft dezelfde
   licentie, en de officiële F1-data is alleen met een dure licentie te
@@ -1730,7 +1735,8 @@ nu altijd van de sync.
 **Als een uitslag niet binnenkomt**: draai de verkenner (Actions → *OpenF1
 verkennen*), eventueel met een `session_key`. Die laat zien of OpenF1 de race
 niet heeft (404) of dat we te snel vroegen (429). Dat verschil is belangrijk —
-een 429 lost zichzelf op, een 404 niet.
+een 429 lost zichzelf op, een 404 niet. Met **start** aan zet hij voor elke race
+sinds 2023 de snelste in de kwalificatie naast wie er van pole startte.
 
 **Een 401 rond een sessie.** Tijdens een sessie, van een half uur voor de
 start tot een half uur na het einde, is OpenF1 alleen open voor betalende
@@ -3158,6 +3164,11 @@ Alleen paden uit de sitemap tellen: de sync zet die bij elke run in
 `site_paden`, en een pad dat daar niet in staat, telt niet. Zo kan niemand de
 tabel volschrijven met verzonnen paden.
 
+Een browser die door een programma wordt bestuurd telt niet mee (sinds 23
+december). Daarvoor telde elke testronde op GitHub zo'n veertien bezoeken: in
+november waren dat er samen ongeveer 490 van de 1153. De oude cijfers staan er
+nog zo in; vooral de zeven pagina's over Singapore zijn te hoog.
+
 In het beheer staat het onder Statistieken, in de kaart **Bezoeken op de
 site**: per pagina het aantal bezoeken in de laatste dertig dagen (met per
 pagina hoeveel er via een link kwamen), en bovenaan per ref het totaal, dus
@@ -3319,6 +3330,13 @@ onder "Upload artifact" de lijst met alles wat online kwam.
 - De nulmeting (geïndexeerd, vertoningen, klikken, top 10 zoekopdrachten)
   gaat in `docs/zoekplan/meting.md`. Dat bestand staat er al, leeg; daarna
   één regel per maand.
+
+**De eigen cijfers van de maand** (sinds 23 december). Dezelfde workflow,
+"Zoekcijfers", zet elke maandag ook onze eigen cijfers in
+`docs/zoekplan/meting.md`: nieuwe poules, nieuwe spelers, bezoeken aan de site
+en de app (`scripts/eigencijfers.mjs`). Daar hoef je niets voor te doen of in
+te richten; het gaat met de sleutel die de sync ook gebruikt, en er staan
+alleen aantallen in, ook in de log.
 
 **Search Console uitlezen (zonder schermafbeeldingen).** De workflow
 "Zoekcijfers" haalt elke maandag de cijfers zelf uit Search Console en zet ze
@@ -3501,7 +3519,7 @@ gaan als gewone PR en de automerge zet ze online zodra de tests groen zijn.
 Wil je iets toch eerst lezen, zeg het, of zet de PR op GitHub zelf terug op
 concept ("Convert to draft"); de automerge slaat een concept over.
 
-### De datapagina "Hoe voorspelbaar was F1 in 2026?" (concept sinds 19 november)
+### De datapagina "Hoe voorspelbaar was F1 in 2026?" (online sinds 23 december)
 
 Zoekplan GEO 3.1: per race hoeveel punten een simpele voorspelling van de top
 10 had opgeleverd, met de puntentelling van de app. Vier voorspellingen: de
@@ -3515,24 +3533,31 @@ vorige race, en een willekeurige top 10 (exact uitgerekend, niet nagespeeld).
   GitHub-runner wel.
 - **De pagina** maakt `scripts/statistiekpagina.mjs`: `/f1-2026-voorspelbaarheid/`
   en `/en/how-predictable-was-f1-2026/`, met een tabel per race, de
-  voorspelbaarste races, hoe vaak de poleman won, de methode, de beperkingen en
-  de data als CSV (`data/voorspelbaarheid-2026.csv`), plus een `Dataset` in de
-  JSON-LD. Elk getal komt uit het bestand.
-- **Nog niet online.** `STATISTIEK_LIVE` in `scripts/statistiekpagina.mjs` staat
-  uit: dan is er geen pagina, geen CSV en niets in de sitemap.
-- **Bekijken zonder te publiceren:** `PTR_CONCEPT=1 node scripts/maak-site.mjs`
-  in een kopie van de repo, of vraag Claude Code om een schermafdruk.
+  voorspelbaarste races, hoe vaak wie van pole startte won, de methode, de
+  beperkingen en de data als CSV (`data/voorspelbaarheid-2026.csv`), plus een
+  `Dataset` in de JSON-LD. Elk getal komt uit het bestand. De gids over de
+  puntentelling en elke racepagina van 2026 linken ernaartoe.
+- **Wie van pole startte** is niet altijd de snelste in de kwalificatie: na een
+  gridstraf schuift de rest op. Dat komt uit `starting_grid` van OpenF1, via
+  `site/data/circuits.json`. Sinds 2023 gebeurde het vier keer (Spa 2023 en
+  2024, Qatar 2024, Las Vegas 2026); de pagina's noemen dan allebei de
+  coureurs. In de app telt voor de vraag "Pole position" de snelste in de
+  kwalificatie, en dat staat bij "Hoe vaak wint de polesitter" op elke
+  racepagina.
 
-**Publiceren, na de finale in Abu Dhabi (6 december).** Zeg tegen Claude Code
-"zet de datapagina online". Die (1) start de workflow "Circuitcijfers" met de
-hand, zodat Abu Dhabi erin zit, (2) loopt drie races na tegen de uitslag op
-formula1.com, (3) laat jou de tekst lezen, en (4) zet `STATISTIEK_LIVE` op
-`true`. De generator zet de pagina dan in de sitemap, llms.txt en de JSON-LD.
-De beperking die erbij staat: de kwalificatie is niet de startopstelling na
-straffen, want die staat niet in de database.
+**Nagelopen voor publicatie (23 december):** de uitslagen van Suzuka, Las Vegas
+en Abu Dhabi tegen formula1.com, de telling van twee races met de hand, en wie
+er van pole startte bij alle 93 races sinds 2023 (Actions, "OpenF1 verkennen",
+met **start** aan).
+
+**Volgend seizoen.** Zet `STATISTIEK_JAAR` in `scripts/statistiek.mjs` op het
+nieuwe jaar en `STATISTIEK_LIVE` in `scripts/statistiekpagina.mjs` op `false`
+tot na de finale: dan is er geen pagina, geen CSV en geen link. Bekijken zonder
+te publiceren kan met `PTR_CONCEPT=1 node scripts/maak-site.mjs` in een kopie
+van de repo. De pagina van 2026 moet dan wel blijven bestaan; vraag dat erbij.
 
 **Test.** `test/statistiek.test.mjs` (het rekenen) en
-`test/statistiekpagina.test.mjs` (de pagina, uit en aangezet in een kopie).
+`test/statistiekpagina.test.mjs` (de pagina, online en in een kopie).
 
 ### De app op je telefoon
 

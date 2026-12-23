@@ -1,0 +1,24 @@
+round,race,date,winner,qualifying,standings_before,previous_race,random_expected
+1,Melbourne,2026-03-08,George Russell,22,,,5.7
+2,Shanghai,2026-03-15,Kimi Antonelli,26,13,13,5.7
+3,Suzuka,2026-03-29,Kimi Antonelli,27,27,13,5.7
+6,Miami,2026-05-03,Kimi Antonelli,17,7,18,5.7
+7,Montréal,2026-05-24,Kimi Antonelli,4,12,14,5.7
+8,Monaco,2026-06-07,Kimi Antonelli,12,9,16,5.7
+9,Barcelona,2026-06-14,Lewis Hamilton,23,15,11,5.7
+10,Spielberg,2026-06-28,George Russell,23,7,18,5.7
+11,Silverstone,2026-07-05,Charles Leclerc,16,16,7,5.7
+12,Spa,2026-07-19,Kimi Antonelli,16,16,21,5.7
+13,Budapest,2026-07-26,Lando Norris,23,8,16,5.7
+14,Zandvoort,2026-08-23,Lando Norris,22,21,21,5.7
+15,Monza,2026-09-06,Kimi Antonelli,13,16,10,5.7
+16,Madrid,2026-09-13,Kimi Antonelli,21,14,15,5.7
+17,Baku,2026-09-26,George Russell,17,6,14,5.7
+18,Kuala Lumpur,2026-10-04,Max Verstappen,16,15,9,5.7
+19,Singapore,2026-10-11,Max Verstappen,18,11,17,5.7
+20,Austin,2026-10-25,Kimi Antonelli,21,30,16,5.7
+21,Mexico City,2026-11-01,Max Verstappen,11,14,11,5.7
+22,São Paulo,2026-11-08,Lando Norris,8,14,10,5.7
+23,Las Vegas,2026-11-22,Max Verstappen,4,3,14,5.7
+24,Lusail,2026-11-29,Kimi Antonelli,19,25,8,5.7
+25,Abu Dhabi,2026-12-06,Max Verstappen,15,24,25,5.7

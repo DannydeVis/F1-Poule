@@ -9,10 +9,16 @@
  * op de site dezelfde regels volgen als de punten in de app: een virtuele
  * safety car telt mee.
  *
- * Per race ook wie er op pole stond en wie won (session_result van de
- * kwalificatie en de race, de namen uit drivers), voor "hoe vaak wint de
- * polesitter hier" op de racepagina's. Heeft OpenF1 een van de twee niet, dan
- * telt die race daar niet mee.
+ * Per race ook wie er van pole startte en wie won (starting_grid van de
+ * kwalificatie en session_result van de race, de namen uit drivers), voor "hoe
+ * vaak wint de polesitter hier" op de racepagina's. Heeft OpenF1 een van de
+ * twee niet, dan telt die race daar niet mee.
+ *
+ * Wie van pole start is niet altijd de snelste in de kwalificatie: na een
+ * gridstraf schuift de rest op (Las Vegas 2026: Antonelli de snelste,
+ * Verstappen op pole). Daarom starting_grid: daar zitten de straffen in. Alle 93
+ * races sinds 2023 zijn op 23 december nagelopen (Actions, "OpenF1 verkennen",
+ * met start aan). Bij zo'n race staat de snelste er apart bij.
  *
  *   node scripts/circuits.mjs          alles ophalen en site/data/circuits.json schrijven
  *   DROOG=1 node scripts/circuits.mjs  alleen de tabel in de log, niets wegschrijven
@@ -66,11 +72,12 @@ export const naamVan = (d) => (d?.first_name && d?.last_name ? `${d.first_name} 
 
 /**
  * Eén race: waar, wanneer, wat telSafetyCars en hadRodeVlag ervan zeggen, en
- * wie er op pole stond en wie won ({ nr, naam }, of null als OpenF1 het niet
- * heeft). Pole is de winnaar van de kwalificatie, zoals de app de vraag "Pole
- * position" scoort. poleWon is null als een van de twee ontbreekt.
+ * wie er van pole startte en wie won ({ nr, naam }, of null als OpenF1 het niet
+ * heeft). poleWon is null als een van de twee ontbreekt. snelste staat er alleen
+ * bij als de snelste in de kwalificatie niet van pole startte. De app scoort de
+ * vraag "Pole position" op die snelste, niet op de startopstelling.
  */
-export function raceCijfers(sessie, berichten, { pole = null, winnaar = null } = {}) {
+export function raceCijfers(sessie, berichten, { pole = null, winnaar = null, snelste = null } = {}) {
   return {
     circuit: sessie.circuit_key,
     naam: sessie.circuit_short_name,
@@ -84,6 +91,7 @@ export function raceCijfers(sessie, berichten, { pole = null, winnaar = null } =
     pole,
     winnaar,
     poleWon: pole && winnaar ? pole.nr === winnaar.nr : null,
+    ...(pole && snelste && snelste.nr !== pole.nr ? { snelste } : {}),
   };
 }
 
@@ -112,8 +120,9 @@ export function perCircuit(races) {
       // Alleen races waarvan pole en winnaar allebei bekend zijn.
       metPole: rs.filter((r) => r.poleWon !== null && r.poleWon !== undefined).length,
       poleGewonnen: rs.filter((r) => r.poleWon === true).length,
-      perRace: rs.map(({ jaar, datum, sessie, safetyCars, rodeVlag, pole, winnaar, poleWon }) => ({
-        jaar, datum, sessie, safetyCars, rodeVlag, pole: pole ?? null, winnaar: winnaar ?? null, poleWon: poleWon ?? null })),
+      perRace: rs.map(({ jaar, datum, sessie, safetyCars, rodeVlag, pole, winnaar, poleWon, snelste }) => ({
+        jaar, datum, sessie, safetyCars, rodeVlag, pole: pole ?? null, winnaar: winnaar ?? null, poleWon: poleWon ?? null,
+        ...(snelste ? { snelste } : {}) })),
     };
   }).sort((a, b) => a.locatie.localeCompare(b.locatie, 'en') || a.circuit - b.circuit);
 }
@@ -122,7 +131,7 @@ export function perCircuit(races) {
 export function cijfers(races, ontbreekt = []) {
   const datums = races.map((r) => r.datum).sort();
   return {
-    bron: 'OpenF1 (https://openf1.org): race_control, en session_result en drivers voor pole en winnaar',
+    bron: 'OpenF1 (https://openf1.org): race_control, en starting_grid, session_result en drivers voor pole en winnaar',
     regel: 'Een virtuele safety car telt mee, net als in de app (telSafetyCars en hadRodeVlag in scripts/uitslagen.mjs).',
     vanaf: VANAF,
     tot: datums.at(-1) ?? null,
@@ -170,14 +179,24 @@ async function eerste(sessie) {
   return rij ? String(rij.driver_number) : null;
 }
 
+// Wie er van pole startte: plek 1 op de startopstelling, met de gridstraffen
+// erin. OpenF1 zet die bij de sessie van de kwalificatie, niet bij de race.
+async function vanPole(quali) {
+  if (!quali) return null;
+  const rij = (await lijst(`starting_grid?session_key=${quali.session_key}&position=1`))?.find((x) => x.position === 1);
+  return rij ? String(rij.driver_number) : null;
+}
+
 // Pole en winnaar van één race, met de namen uit drivers van die race. Wat
-// OpenF1 niet heeft, blijft null: die race telt dan niet mee.
+// OpenF1 niet heeft, blijft null: die race telt dan niet mee. Zonder
+// startopstelling is pole de snelste in de kwalificatie.
 async function podium(race, quali) {
-  const [pole, winnaar] = [await eerste(quali), await eerste(race)];
+  const snelste = await eerste(quali);
+  const [pole, winnaar] = [(await vanPole(quali)) ?? snelste, await eerste(race)];
   if (!pole && !winnaar) return {};
   const wie = new Map(((await lijst(`drivers?session_key=${race.session_key}`)) ?? []).map((d) => [String(d.driver_number), d]));
   const persoon = (nr) => (nr ? { nr, naam: naamVan(wie.get(nr)) } : null);
-  return { pole: persoon(pole), winnaar: persoon(winnaar) };
+  return { pole: persoon(pole), winnaar: persoon(winnaar), snelste: persoon(snelste) };
 }
 
 async function ophalen({ nu = Date.now() } = {}) {
@@ -217,7 +236,7 @@ function tabel(data, races) {
   console.log(`\n=== per race (${races.length}) ===`);
   for (const r of [...races].sort((a, b) => a.datum.localeCompare(b.datum))) {
     console.log(`  ${r.datum}  ${String(r.locatie).padEnd(18)} SC ${String(r.safetyCars).padEnd(3)} rode vlag ${r.rodeVlag ? 'ja ' : 'nee'}`
-      + `  pole ${r.pole?.naam ?? '-'}, winnaar ${r.winnaar?.naam ?? '-'}  (${r.sessie})`);
+      + `  pole ${r.pole?.naam ?? '-'}, winnaar ${r.winnaar?.naam ?? '-'}  (${r.sessie})${r.snelste ? `  snelste in de kwalificatie: ${r.snelste.naam}` : ''}`);
   }
   console.log(`\n=== per circuit (${data.circuits.length}) ===`);
   for (const c of data.circuits) {

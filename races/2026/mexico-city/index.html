@@ -46,7 +46,7 @@
     "@id": "https://predicttherace.com/races/2026/mexico-city/#kruimel"
    },
    "datePublished": "2026-09-27",
-   "dateModified": "2026-12-07",
+   "dateModified": "2026-12-23",
    "about": {
     "@id": "https://predicttherace.com/races/2026/mexico-city/#race"
    }
@@ -621,6 +621,16 @@
   .artikel .voorbeeld{background:var(--paneel);border:1px solid var(--lijn);border-left:3px solid var(--accent);
     border-radius:10px;padding:12px 16px}
   .artikel .tabel{margin:4px 0 16px}
+  /* Een bijschrift hoort bij de tabel, dus overflow:hidden met een ronde hoek
+     knipte de eerste letter van het bijschrift af en liet de kop vierkant
+     uitsteken. Hier krijgen de hoekcellen zelf de ronding. */
+  .artikel .tabel{overflow:visible}
+  .artikel .tabel>thead tr:first-child>:first-child{border-top-left-radius:15px}
+  .artikel .tabel>thead tr:first-child>:last-child{border-top-right-radius:15px}
+  .artikel .tabel>:last-child tr:last-child>:first-child{border-bottom-left-radius:15px}
+  .artikel .tabel>:last-child tr:last-child>:last-child{border-bottom-right-radius:15px}
+  .artikel .tabel tbody tr:hover{background:none}
+  .artikel .tabel tbody tr:hover>*{background:var(--accent-vlak)}
   .artikel .tabel td:last-child,.artikel .tabel th:last-child{text-align:left;width:auto}
   .artikel .tabel td:last-child{font-family:inherit;font-weight:600;font-size:16px;line-height:1.5}
   .artikel .faq{margin-top:6px}
@@ -701,7 +711,7 @@
       <li aria-current="page">Grand Prix van Mexico-Stad 2026</li>
     </ol></nav>
     <h1>Grand Prix van Mexico-Stad 2026</h1>
-    <p class="door">Door <a href="../../../over/" rel="author">Danny de Visser</a>, bijgewerkt op <time datetime="2026-12-07">7 december 2026</time></p>
+    <p class="door">Door <a href="../../../over/" rel="author">Danny de Visser</a>, bijgewerkt op <time datetime="2026-12-23">23 december 2026</time></p>
     <p class="kort inleiding">De Grand Prix van Mexico-Stad 2026 wordt verreden in Mexico-Stad (Autódromo Hermanos Rodríguez), en de race begint op zondag 1 november om 21:00 Nederlandse tijd. Hieronder de tijden van elke sessie, de top 10 van 2025 en hoe vaak de safety car hier kwam, als houvast voor je voorspelling in Predict the Race.</p>
 
     <section class="vraag" id="tijden">
@@ -758,7 +768,7 @@
 
     <section class="vraag" id="pole">
       <h2>Hoe vaak wint de polesitter in Mexico-Stad?</h2>
-      <p class="kort">In Mexico-Stad won de polesitter 2 van de 4 races sinds 2023; over alle circuits was dat 57 van de 93. In Predict the Race zijn de pole position en de winnaar twee losse vragen, goed voor 10 en 25 punten.</p>
+      <p class="kort">In Mexico-Stad won de polesitter 2 van de 4 races sinds 2023; over alle circuits was dat 56 van de 93. In Predict the Race zijn de pole position en de winnaar twee losse vragen, goed voor 10 en 25 punten. Voor de pole telt daar de snelste in de kwalificatie, ook als die een gridstraf krijgt.</p>
       <table class="tabel compact">
         <caption>Pole position en winnaar in Mexico-Stad per jaar (bron: OpenF1)</caption>
         <thead><tr><th scope="col">Jaar</th><th scope="col">Pole</th><th scope="col">Winnaar</th></tr></thead>
@@ -767,7 +777,7 @@
     </section>
     <section class="leesook">
       <h2>Lees ook</h2>
-      <ul><li><a href="../../../races/">F1-races 2026</a></li><li><a href="../../../f1-poule-puntentelling/">Puntentelling voor een F1-poule</a></li><li><a href="../../../#hoe">Hoe Predict the Race werkt</a></li></ul>
+      <ul><li><a href="../../../races/">F1-races 2026</a></li><li><a href="../../../f1-poule-puntentelling/">Puntentelling voor een F1-poule</a></li><li><a href="../../../f1-2026-voorspelbaarheid/">Hoe voorspelbaar was F1 in 2026?</a></li><li><a href="../../../#hoe">Hoe Predict the Race werkt</a></li></ul>
     </section>
     <div class="slotblok">
       <h2>Voorspel de GP van Mexico-Stad</h2>

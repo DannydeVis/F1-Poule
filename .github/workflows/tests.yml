@@ -35,7 +35,12 @@ jobs:
           npm install --no-save playwright@1.56.1
           npx playwright install --with-deps chromium
 
+      # Vier bestanden naast elkaar (de runner heeft vier processoren): zes tot
+      # tien minuten in plaats van vijfentwintig. Elk bestand heeft zijn eigen
+      # browser en een eigen poort.
       - name: Tests draaien
+        env:
+          TEGELIJK: '4'
         run: node test/draai-alles.mjs
 
   schema:

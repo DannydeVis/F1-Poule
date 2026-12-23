@@ -13,8 +13,13 @@
 //      eerste race heeft geen stand en geen vorige; een afgelaste race telt
 //      niet en de race erna kijkt terug naar de laatste gereden race.
 //   5. De gemiddelden, de drie voorspelbaarste en minst voorspelbare races,
-//      en hoe vaak de poleman won.
-//   6. De CSV: een kop en per race een regel, met aanhalingstekens waar nodig.
+//      en hoe vaak wie van pole startte won. Dat komt uit circuits.json (de
+//      startopstelling, met de gridstraffen erin), niet uit de uitslag van de
+//      kwalificatie: in Las Vegas 2026 was Antonelli de snelste en startte
+//      Verstappen van pole. Zo'n race staat apart in het bestand; een race zonder
+//      startopstelling telt bij pole niet mee.
+//   6. De CSV: een kop en per race een regel, met aanhalingstekens waar nodig,
+//      de bekende plaatsnaam en de namen zonder hoofdletters.
 //   7. Het script schrijft het bestand uit een bestand met rijen, zonder
 //      netwerk; met DROOG schrijft het niets.
 
@@ -24,7 +29,7 @@ import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { maakControle, wortel } from './hulp.mjs';
 import { knipUit } from '../scripts/knipsel.mjs';
-import { punten, willekeurig, stand, voorspelbaarheid, csv, splits, MAX, BESTAND } from '../scripts/statistiek.mjs';
+import { punten, willekeurig, stand, voorspelbaarheid, csv, splits, polenUit, plaats, netjes, MAX, BESTAND } from '../scripts/statistiek.mjs';
 
 const { check, afronden } = maakControle('hoe voorspelbaar was F1: het rekenen');
 const appBron = readFileSync(join(wortel, 'app', 'index.html'), 'utf8');
@@ -108,7 +113,13 @@ const RIJEN = [
   { season: 2025, round: 9, name: 'Ander jaar', afgelast: false, drivers: deelnemers, quali_result: uitslag([]), race_result: uitslag([]) },
 ];
 const COUREURS = { 1: { naam: 'Een EERSTE', team: 'Team A' }, 3: { naam: 'Drie DERDE', team: 'Team B' } };
-const d = voorspelbaarheid(RIJEN, COUREURS);
+// Race 1: 1 van pole en gewonnen. Race 3: 2 was de snelste, maar kreeg een
+// gridstraf; 3 startte van pole en won.
+const CIRCUITS = { circuits: [
+  { perRace: [{ datum: '2026-03-08', pole: { nr: '1', naam: 'Een Eerste' }, winnaar: { nr: '1' } }, { datum: '2025-03-08', pole: { nr: '9', naam: 'Negen' } }] },
+  { perRace: [{ datum: '2026-03-29', pole: { nr: '3', naam: 'Drie Derde' }, snelste: { nr: '2', naam: 'Twee Tweede' } }, { datum: '2026-04-05', pole: null }] },
+] };
+const d = voorspelbaarheid(RIJEN, COUREURS, polenUit(CIRCUITS));
 {
   const [r1, r3] = d.races;
   check('alleen gereden races van het seizoen', d.races.length === 2 && d.gereden === 2 && r1.ronde === 1 && r3.ronde === 3
@@ -121,14 +132,19 @@ const d = voorspelbaarheid(RIJEN, COUREURS);
   // De vorige race is race 1 (de afgelaste telt niet): dezelfde lijst als de stand.
   check('de derde race: kwalificatie, stand en de vorige gereden race, met de punten van de app',
     r3.punten.kwalificatie === 42 && r3.punten.stand === 42 && r3.punten.vorige === 42, JSON.stringify(r3.punten));
-  check('met winnaar, pole en datum', r3.winnaar.nr === '3' && r3.winnaar.naam === 'Drie DERDE' && r3.winnaar.team === 'Team B'
-    && r3.pole === '2' && r3.datum === '2026-03-29', JSON.stringify(r3.winnaar));
+  check('met winnaar, pole en datum; na een gridstraf ook de snelste in de kwalificatie', r3.winnaar.nr === '3' && r3.winnaar.naam === 'Drie DERDE'
+    && r3.winnaar.team === 'Team B' && r3.pole.nr === '3' && r3.snelste.nr === '2' && !('snelste' in r1) && r3.datum === '2026-03-29', JSON.stringify(r3));
   check('de gemiddelden, met het aantal races erbij', d.gemiddeld.kwalificatie.gemiddeld === 46 && d.gemiddeld.kwalificatie.races === 2
     && d.gemiddeld.stand.gemiddeld === 42 && d.gemiddeld.stand.races === 1 && d.gemiddeld.willekeurig.gemiddeld === 6.3,
     JSON.stringify(d.gemiddeld));
   check('de voorspelbaarste en minst voorspelbare races, op de kwalificatie',
     d.best[0].naam === 'Eerste' && d.slechtst[0].naam === 'Derde' && d.best.length === 2, JSON.stringify([d.best, d.slechtst]));
-  check('hoe vaak de poleman won', d.pole.gewonnen === 1 && d.pole.races === 2, JSON.stringify(d.pole));
+  check('hoe vaak wie van pole startte won, en waar dat niet de snelste was', d.pole.gewonnen === 2 && d.pole.races === 2
+    && JSON.stringify(d.pole.straffen) === JSON.stringify([{ ronde: 3, naam: 'Derde', snelste: 'Twee Tweede', pole: 'Drie Derde' }]), JSON.stringify(d.pole));
+  const half = voorspelbaarheid(RIJEN, COUREURS, polenUit({ circuits: [CIRCUITS.circuits[0]] }));
+  const zonder = voorspelbaarheid(RIJEN, COUREURS);
+  check('een race zonder startopstelling telt bij pole niet mee', half.pole.races === 1 && half.pole.gewonnen === 1 && half.races[1].pole === null
+    && zonder.pole.races === 0 && polenUit(null) && Object.keys(polenUit(null)).length === 0, JSON.stringify([half.pole, zonder.pole]));
   check('de laatste race en het maximum staan erbij', d.laatste.naam === 'Derde' && d.max === 50 && d.jaar === 2026);
 }
 
@@ -138,7 +154,12 @@ const d = voorspelbaarheid(RIJEN, COUREURS);
     punten: { kwalificatie: 40, stand: null, vorige: null, willekeurig: 5.5 } }] });
   check('de CSV: een kop, en aanhalingstekens waar nodig; leeg waar niets is',
     c === 'round,race,date,winner,qualifying,standings_before,previous_race,random_expected\n'
-      + '1,"Een, met komma",2026-03-08,"Een ""Snelle"" EERSTE",40,,,5.5\n', c);
+      + '1,"Een, met komma",2026-03-08,"Een ""Snelle"" Eerste",40,,,5.5\n', c);
+  const bekend = csv({ races: [{ ronde: 25, naam: 'Yas Marina', datum: '2026-12-06', winnaar: { naam: 'Max VERSTAPPEN' },
+    punten: { kwalificatie: 15, stand: 24, vorige: 25, willekeurig: 5.7 } }] }).split('\n')[1];
+  check('met de naam waar de race om bekend is', bekend === '25,Abu Dhabi,2026-12-06,Max Verstappen,15,24,25,5.7'
+    && plaats('Mexico City', 'nl') === 'Mexico-Stad' && plaats('Mexico City') === 'Mexico City' && plaats('Suzuka', 'nl') === 'Suzuka'
+    && netjes('Nico HULKENBERG') === 'Nico Hulkenberg' && netjes(null) === null, bekend);
 }
 
 // ---- 7. het script ------------------------------------------------------------------------------
@@ -150,6 +171,8 @@ const d = voorspelbaarheid(RIJEN, COUREURS);
   cpSync(join(wortel, 'scripts'), join(map, 'scripts'), { recursive: true });
   mkdirSync(join(map, 'app'));
   cpSync(join(wortel, 'app', 'index.html'), join(map, 'app', 'index.html'));
+  mkdirSync(join(map, 'site', 'data'), { recursive: true });
+  writeFileSync(join(map, 'site', 'data', 'circuits.json'), JSON.stringify(CIRCUITS));
   const bron = join(map, 'rijen.json');
   writeFileSync(bron, JSON.stringify(RIJEN.map((r) => ({ ...r, drivers: r.drivers.map((nr) => ({ nr, ...(COUREURS[nr] ?? {}) })) }))));
   const droog = spawnSync('node', [join(map, 'scripts', 'statistiek.mjs')], { env: { ...process.env, STATISTIEK_BRON: bron, DROOG: '1' }, encoding: 'utf8' });
@@ -159,6 +182,8 @@ const d = voorspelbaarheid(RIJEN, COUREURS);
   const geschreven = existsSync(join(map, BESTAND)) ? JSON.parse(readFileSync(join(map, BESTAND), 'utf8')) : null;
   check('zonder DROOG schrijft het site/data/statistiek-2026.json, met de namen',
     echt.status === 0 && geschreven?.races.length === 2 && geschreven.races[1].winnaar.naam === 'Drie DERDE', echt.stderr);
+  check('met de pole uit site/data/circuits.json, en de gridstraf in de log', geschreven?.pole.gewonnen === 2
+    && geschreven.pole.straffen.length === 1 && echt.stdout.includes('gridstraf in Derde: Twee Tweede de snelste, Drie Derde van pole'), echt.stdout);
   rmSync(map, { recursive: true, force: true });
 }
 

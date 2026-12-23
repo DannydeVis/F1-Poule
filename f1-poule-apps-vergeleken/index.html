@@ -620,6 +620,16 @@
   .artikel .voorbeeld{background:var(--paneel);border:1px solid var(--lijn);border-left:3px solid var(--accent);
     border-radius:10px;padding:12px 16px}
   .artikel .tabel{margin:4px 0 16px}
+  /* Een bijschrift hoort bij de tabel, dus overflow:hidden met een ronde hoek
+     knipte de eerste letter van het bijschrift af en liet de kop vierkant
+     uitsteken. Hier krijgen de hoekcellen zelf de ronding. */
+  .artikel .tabel{overflow:visible}
+  .artikel .tabel>thead tr:first-child>:first-child{border-top-left-radius:15px}
+  .artikel .tabel>thead tr:first-child>:last-child{border-top-right-radius:15px}
+  .artikel .tabel>:last-child tr:last-child>:first-child{border-bottom-left-radius:15px}
+  .artikel .tabel>:last-child tr:last-child>:last-child{border-bottom-right-radius:15px}
+  .artikel .tabel tbody tr:hover{background:none}
+  .artikel .tabel tbody tr:hover>*{background:var(--accent-vlak)}
   .artikel .tabel td:last-child,.artikel .tabel th:last-child{text-align:left;width:auto}
   .artikel .tabel td:last-child{font-family:inherit;font-weight:600;font-size:16px;line-height:1.5}
   .artikel .faq{margin-top:6px}
@@ -684,6 +694,7 @@
   @media (max-width:720px){
     .artikel .apps thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
     .artikel .apps,.artikel .apps caption,.artikel .apps tbody,.artikel .apps tr,.artikel .apps th,.artikel .apps td{display:block;width:auto}
+    .artikel .apps{overflow:hidden}
     .artikel .apps caption{padding:12px 16px 4px}
     .artikel .apps tbody tr{border-top:1px solid var(--lijn);padding:8px 0}
     .artikel .apps tbody tr:first-child{border-top:0}

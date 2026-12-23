@@ -36,6 +36,7 @@ import { teksten, TALEN, BASIS, MAKER, LLMS } from '../site/teksten.mjs';
 import { PRIVACY } from '../site/privacy.mjs';
 import { PAGINAS } from '../site/paginas.mjs';
 import { RACEPAGINAS } from '../scripts/racepaginas.mjs';
+import { STATISTIEKPAGINAS } from '../scripts/statistiekpagina.mjs';
 
 const { check, afronden } = maakControle('overal hetzelfde verhaal');
 
@@ -219,7 +220,7 @@ const graaf = (html) => [...html.matchAll(/<script type="application\/ld\+json">
 
   const fout = [];
   for (const [soort, kop] of [['gids', 'Guides'], ['vergelijking', 'Comparison'], ['data', 'Data']]) {
-    const paginas = PAGINAS.filter((pg) => pg.soort === soort);
+    const paginas = [...PAGINAS, ...STATISTIEKPAGINAS].filter((pg) => pg.soort === soort);
     const stuk = blok(kop);
     if (!paginas.length && plek(kop) >= 0) fout.push(`${kop} zonder pagina's`);
     for (const pg of paginas) {
@@ -230,7 +231,7 @@ const graaf = (html) => [...html.matchAll(/<script type="application\/ld\+json">
     }
   }
   if (over && blok('Guides').includes(`${BASIS}/${over.talen.en.pad}/`)) fout.push('de about-pagina staat onder Guides');
-  check('onder Guides, Comparison (en later Data) elke pagina van die soort, Engels eerst en de andere talen erachter; de about-pagina niet',
+  check('onder Guides, Comparison en Data elke pagina van die soort, Engels eerst en de andere talen erachter; de about-pagina niet',
     fout.length === 0, fout.join(' | '));
 
   const regels = llms.trim().split('\n');

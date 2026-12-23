@@ -1440,6 +1440,16 @@ const ARTIKEL_CSS = `
   .artikel .voorbeeld{background:var(--paneel);border:1px solid var(--lijn);border-left:3px solid var(--accent);
     border-radius:10px;padding:12px 16px}
   .artikel .tabel{margin:4px 0 16px}
+  /* Een bijschrift hoort bij de tabel, dus overflow:hidden met een ronde hoek
+     knipte de eerste letter van het bijschrift af en liet de kop vierkant
+     uitsteken. Hier krijgen de hoekcellen zelf de ronding. */
+  .artikel .tabel{overflow:visible}
+  .artikel .tabel>thead tr:first-child>:first-child{border-top-left-radius:15px}
+  .artikel .tabel>thead tr:first-child>:last-child{border-top-right-radius:15px}
+  .artikel .tabel>:last-child tr:last-child>:first-child{border-bottom-left-radius:15px}
+  .artikel .tabel>:last-child tr:last-child>:last-child{border-bottom-right-radius:15px}
+  .artikel .tabel tbody tr:hover{background:none}
+  .artikel .tabel tbody tr:hover>*{background:var(--accent-vlak)}
   .artikel .tabel td:last-child,.artikel .tabel th:last-child{text-align:left;width:auto}
   .artikel .tabel td:last-child{font-family:inherit;font-weight:600;font-size:16px;line-height:1.5}
   .artikel .faq{margin-top:6px}
@@ -1499,6 +1509,24 @@ const ARTIKEL_CSS = `
 `;
 // Alleen op een pagina met een appstabel (de vergelijking): op een smal scherm
 // wordt elke app een blok met de kolomnamen ervoor.
+// Een staaf per regel tegen hetzelfde maximum, met een stippellijn voor het
+// gemiddelde (de datapagina). Html en css, geen svg: de namen blijven zo op een
+// telefoon even groot als de rest van de tekst.
+const STAVEN_CSS = `
+  .artikel .staven{--naam:8.8em;--getal:1.7em;--gat:10px;margin:22px 0 8px;font-size:15px}
+  .artikel .staven figcaption{color:var(--ink2);font-size:15px;margin:0 0 12px}
+  .artikel .staven .vlak{position:relative;padding-top:26px}
+  .artikel .staven ol{list-style:none;margin:0;padding:0}
+  .artikel .staven li{display:grid;grid-template-columns:var(--naam) 1fr var(--getal);gap:var(--gat);align-items:center;min-height:26px;margin:0}
+  .artikel .staven .baan{display:block;height:12px;border-radius:0 4px 4px 0;background:var(--accent-vlak)}
+  .artikel .staven .baan i{display:block;height:100%;border-radius:0 4px 4px 0;background:var(--accent)}
+  .artikel .staven li:hover .baan i{filter:brightness(1.12)}
+  .artikel .staven b{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+  .artikel .staven .lijn{position:absolute;top:22px;bottom:0;border-left:1.5px dashed var(--ink2);pointer-events:none;
+    left:calc(var(--naam) + var(--gat) + (100% - var(--naam) - var(--getal) - 2 * var(--gat)) * var(--deel))}
+  .artikel .staven .lijn span{position:absolute;bottom:100%;left:0;transform:translateX(-50%);white-space:nowrap;font-size:13px;color:var(--ink2)}
+  @media print{.artikel .staven .baan,.artikel .staven .baan i{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+`;
 const APPS_CSS = `
   .artikel .apps th,.artikel .apps td{padding:10px 12px;vertical-align:top;font-size:15px;line-height:1.45}
   .artikel .apps td:last-child{font-weight:400;font-size:15px;line-height:1.45}
@@ -1507,6 +1535,7 @@ const APPS_CSS = `
   @media (max-width:720px){
     .artikel .apps thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
     .artikel .apps,.artikel .apps caption,.artikel .apps tbody,.artikel .apps tr,.artikel .apps th,.artikel .apps td{display:block;width:auto}
+    .artikel .apps{overflow:hidden}
     .artikel .apps caption{padding:12px 16px 4px}
     .artikel .apps tbody tr{border-top:1px solid var(--lijn);padding:8px 0}
     .artikel .apps tbody tr:first-child{border-top:0}
@@ -1696,6 +1725,8 @@ function artikelPagina(pg, code, datum, sinds) {
     if (!doel) throw new Error(`${pg.id} (${code}) linkt naar ${l.pagina}, en die is er niet in deze taal`);
     return `${p}${doel.pad}/${l.anker ? `#${l.anker}` : ''}`;
   };
+  // De eerste kolom van een tabel: tekst, of { tekst, pagina } met een link.
+  const rijkop = (c) => (c?.pagina ? `<a href="${naarPagina(c)}">${f(c.tekst)}</a>` : f(c));
   // Het kruimelpad: de voorpagina, soms een tussenstap (een racepagina hangt
   // onder het overzicht van de races), en deze pagina.
   const ouder = pg.kruimel ? ALLE.find((x) => x.id === pg.kruimel)?.talen[code] : null;
@@ -1759,15 +1790,29 @@ function artikelPagina(pg, code, datum, sinds) {
         <img src="${pad('licht')}" alt="${esc(s.beeldAlt)}" width="${maat[0]}" height="${maat[1]}" loading="lazy" decoding="async">
       </picture>`;
   };
+  // Een staaf per rij tegen het maximum (de datapagina): { bijschrift, max,
+  // rijen: [{ naam, waarde, uitleg }], lijn: { waarde, tekst } }. uitleg is de
+  // tooltip van de browser; dezelfde getallen staan ook in een tabel.
+  const stavenGrafiek = (x) => `
+      <figure class="staven">
+        <figcaption>${f(bijschrift(x, 'staven'))}</figcaption>
+        <div class="vlak">
+          <ol>${x.rijen.map((r) => `
+            <li${r.uitleg ? ` title="${f(r.uitleg)}"` : ''}><span>${f(r.naam)}</span> <span class="baan" aria-hidden="true"><i style="width:${
+              Math.round(1000 * r.waarde / x.max) / 10}%"></i></span> <b>${f(r.tekst ?? r.waarde)}</b></li>`).join('')}
+          </ol>${x.lijn ? `
+          <div class="lijn" style="--deel:${Math.round(10000 * x.lijn.waarde / x.max) / 10000}"><span>${f(x.lijn.tekst)}</span></div>` : ''}
+        </div>
+      </figure>`;
   const sectie = (s) => `
     <section class="vraag" id="${s.id}"${s.beeld ? ' data-beeld' : ''}>
       <h2>${f(s.vraag)}</h2>
-      <p class="kort">${f(s.kort)}</p>${s.beeld ? schermbeeld(s) : ''}${s.stappen ? `
+      <p class="kort">${f(s.kort)}</p>${s.beeld ? schermbeeld(s) : ''}${s.staven ? stavenGrafiek(s.staven) : ''}${s.stappen ? `
       <ol>${s.stappen.map((x) => `<li>${f(x)}</li>`).join('')}</ol>` : ''}${s.tabel ? `
       <table class="tabel${s.tabel.klasse ? ` ${s.tabel.klasse}` : ''}">
         <caption>${f(bijschrift(s.tabel, s.id))}</caption>
         <thead><tr>${s.tabel.kop.map((k) => `<th scope="col">${f(k)}</th>`).join('')}</tr></thead>
-        <tbody>${s.tabel.rijen.map((r) => `<tr>${r.map((c, i) => i === 0 ? `<th scope="row">${f(c)}</th>` : cel(c)).join('')}</tr>`).join('')}</tbody>
+        <tbody>${s.tabel.rijen.map((r) => `<tr>${r.map((c, i) => i === 0 ? `<th scope="row">${rijkop(c)}</th>` : cel(c)).join('')}</tr>`).join('')}</tbody>
       </table>` : ''}${(s.tabellen ?? []).map((tabel, i) => `
       <table class="tabel${tabel.klasse ? ` ${tabel.klasse}` : ''}">
         <caption>${f(bijschrift(tabel, `${s.id}-${i + 1}`))}</caption>
@@ -1787,7 +1832,8 @@ function artikelPagina(pg, code, datum, sinds) {
       <ul>${s.lijst.map((x) => `<li>${f(x)}</li>`).join('')}</ul>` : ''}${(s.tekst ?? []).map((x) => `
       <p>${f(x)}</p>`).join('')}${s.links ? `
       <ul class="links">${s.links.map((l) => `<li><a href="${naarPagina(l)}">${f(l.tekst)}</a></li>`).join('')}</ul>` : ''}${s.knop ? `
-      <p><a class="knop" href="${esc(s.knop.href)}">${f(s.knop.tekst)}</a></p>` : ''}
+      <p><a class="knop" href="${esc(s.knop.href)}">${f(s.knop.tekst)}</a></p>` : ''}${s.bestanden ? `
+      <ul class="links">${s.bestanden.map((x) => `<li><a href="${esc(x.href)}">${f(x.tekst)}</a></li>`).join('')}</ul>` : ''}
     </section>`;
 
   return `<!DOCTYPE html>
@@ -1816,7 +1862,7 @@ ${hreflang}
 <script type="application/ld+json">
 ${artikelJsonLd(pg, code, datum, sinds)}
 </script>
-<style>${lettertypen(p)}${CSS}${ARTIKEL_CSS}${t.secties.some((x) => x.appstabel) ? APPS_CSS : ''}</style>
+<style>${lettertypen(p)}${CSS}${ARTIKEL_CSS}${t.secties.some((x) => x.appstabel) ? APPS_CSS : ''}${t.secties.some((x) => x.staven) ? STAVEN_CSS : ''}</style>
 </head>
 <body>
 <header class="kop">
@@ -2263,6 +2309,10 @@ function teller() {
 // Zie "Tellen" in de privacyverklaring. Met een ref krijgen de links naar de
 // app dezelfde ref, zodat de app bij een nieuwe speler weet waar hij vandaan
 // kwam (bron_zetten() in schema.sql).
+//
+// Een browser die door een programma wordt bestuurd (navigator.webdriver) telt
+// niet mee: dat is geen bezoeker. Tot 23 december telde elke testronde op
+// GitHub zo'n veertien bezoeken mee.
 (function () {
   try {
     var ref = new URLSearchParams(location.search).get('ref');
@@ -2276,6 +2326,7 @@ function teller() {
         }
       }
     }
+    if (navigator.webdriver) return;
     fetch(${JSON.stringify(`${url}/rest/v1/rpc/tel_pagina`)}, {
       method: 'POST',
       headers: { apikey: ${JSON.stringify(sleutel)}, Authorization: ${JSON.stringify(`Bearer ${sleutel}`)},
