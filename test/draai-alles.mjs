@@ -1,6 +1,6 @@
 // Draait alle tests en geeft een samenvatting.
-//   node test/draai-alles.mjs             één voor één, zoals in de CI
-//   TEGELIJK=4 node test/draai-alles.mjs  vier naast elkaar
+//   node test/draai-alles.mjs             één voor één
+//   TEGELIJK=4 node test/draai-alles.mjs  vier naast elkaar, zoals in de CI
 //
 // Naast elkaar kan omdat elk bestand zijn eigen browser start en zijn server op
 // een vrije poort zet. De uitvoer komt dan per bestand, als het klaar is. Zakt er

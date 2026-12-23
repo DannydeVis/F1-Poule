@@ -3331,6 +3331,13 @@ onder "Upload artifact" de lijst met alles wat online kwam.
   gaat in `docs/zoekplan/meting.md`. Dat bestand staat er al, leeg; daarna
   één regel per maand.
 
+**De eigen cijfers van de maand** (sinds 23 december). Dezelfde workflow,
+"Zoekcijfers", zet elke maandag ook onze eigen cijfers in
+`docs/zoekplan/meting.md`: nieuwe poules, nieuwe spelers, bezoeken aan de site
+en de app (`scripts/eigencijfers.mjs`). Daar hoef je niets voor te doen of in
+te richten; het gaat met de sleutel die de sync ook gebruikt, en er staan
+alleen aantallen in, ook in de log.
+
 **Search Console uitlezen (zonder schermafbeeldingen).** De workflow
 "Zoekcijfers" haalt elke maandag de cijfers zelf uit Search Console en zet ze
 in `docs/zoekplan/meting.md` en `docs/zoekplan/zoekcijfers.json`. Claude Code

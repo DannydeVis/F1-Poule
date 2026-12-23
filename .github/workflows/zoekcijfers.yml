@@ -7,8 +7,13 @@ name: Zoekcijfers
 # scripts/zoekcijfers.mjs.
 #
 # De sleutel is het GitHub-secret SEARCH_CONSOLE_SLEUTEL: een serviceaccount
-# van Google Cloud dat alleen mag lezen. Zonder dat secret doet de run niets en
-# blijft hij groen; inrichten staat in BEDIENING §18, "Search Console uitlezen".
+# van Google Cloud dat alleen mag lezen. Zonder dat secret slaat de run dat deel
+# over en blijft hij groen; inrichten staat in BEDIENING §18, "Search Console
+# uitlezen".
+#
+# Daarna de eigen cijfers van deze maand uit de database (nieuwe poules en
+# spelers, bezoeken aan de site en de app), ook in meting.md: alleen aantallen,
+# met de sleutel die de sync ook gebruikt. Zie scripts/eigencijfers.mjs.
 #
 # Elke maandag, en met de hand vanuit het Actions-tabblad.
 
@@ -34,10 +39,17 @@ jobs:
         env:
           SEARCH_CONSOLE_SLEUTEL: ${{ secrets.SEARCH_CONSOLE_SLEUTEL }}
         run: node scripts/zoekcijfers.mjs
+      # Ook als Search Console weigert: die twee hebben niets met elkaar te maken.
+      - name: Eigen cijfers uit de database
+        if: always()
+        env:
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+        run: node scripts/eigencijfers.mjs
 
       # De pull --rebase is er voor de samenloop dat automerge of de sync net
       # iets in main zet terwijl deze run bezig is.
       - name: Vastleggen als er iets veranderd is
+        if: always()
         run: |
           if [ -z "$(git status --porcelain)" ]; then
             echo "Niets veranderd, niets vast te leggen"
@@ -45,7 +57,9 @@ jobs:
           fi
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/zoekplan/zoekcijfers.json docs/zoekplan/meting.md
+          git add docs/zoekplan/meting.md
+          # Is er pas zodra Search Console is ingericht.
+          [ ! -f docs/zoekplan/zoekcijfers.json ] || git add docs/zoekplan/zoekcijfers.json
           git commit -m "Zoekcijfers bijgewerkt"
           git pull --rebase origin "${GITHUB_REF_NAME}"
           git push origin "HEAD:${GITHUB_REF_NAME}"

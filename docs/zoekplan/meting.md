@@ -43,7 +43,8 @@ Nagelopen op dezelfde dag:
 ## Eigen cijfers
 
 Uit onze eigen database, dus zonder Google en zonder cookies (BEDIENING §16).
-Claude Code vult deze regels in; hier heeft Danny niets voor te doen.
+De workflow "Zoekcijfers" zet de regel van deze maand er elke maandag zelf neer
+(`scripts/eigencijfers.mjs`); een opmerking die je erachter zet, blijft staan.
 
 | maand | nieuwe poules | nieuwe spelers | bezoeken site | bezoeken app | opmerking |
 |---|---|---|---|---|---|

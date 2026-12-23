@@ -252,8 +252,11 @@ check('de JSON en meting.md komen niet op het domein', !gepubliceerd(JSON_PAD) &
   check('de workflow draait elke week en met de hand', /workflow_dispatch:/.test(wf) && /cron: '\d+ \d+ \* \* 1'/.test(wf), 'zie zoekcijfers.yml');
   check('hij geeft het secret mee aan het script', /SEARCH_CONSOLE_SLEUTEL: \$\{\{ secrets\.SEARCH_CONSOLE_SLEUTEL \}\}/.test(wf)
     && /node scripts\/zoekcijfers\.mjs/.test(wf), 'zie zoekcijfers.yml');
-  check('en legt alleen de JSON en meting.md vast', /git add docs\/zoekplan\/zoekcijfers\.json docs\/zoekplan\/meting\.md\n/.test(wf)
-    && !/git add -A/.test(wf), 'zie zoekcijfers.yml');
+  // Sinds 23 december schrijft dezelfde run ook de eigen cijfers in meting.md,
+  // en zonder Search Console is er geen zoekcijfers.json: git add op een bestand
+  // dat er niet is, liet de stap zakken.
+  check('en legt alleen de JSON (als die er is) en meting.md vast', JSON.stringify([...wf.matchAll(/git add ([^\n]+)/g)].map((m) => m[1]))
+    === JSON.stringify(['docs/zoekplan/meting.md', 'docs/zoekplan/zoekcijfers.json']) && /\[ ! -f docs\/zoekplan\/zoekcijfers\.json \] \|\| git add/.test(wf), 'zie zoekcijfers.yml');
   check('geen sleutel in de repo: het script leest hem alleen uit de omgeving',
     !/PRIVATE KEY/.test(readFileSync(join(wortel, 'scripts', 'zoekcijfers.mjs'), 'utf8')) && !/PRIVATE KEY/.test(wf), 'gevonden');
 }

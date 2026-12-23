@@ -13178,3 +13178,23 @@ Vegas stond in zeven talen dat de pole van Antonelli was.
 zonder startopstelling), `racepaginas.test.mjs` (deel 12), `statistiek.test.mjs`
 en `statistiekpagina.test.mjs` (de pagina online, de grafiek, het plaatje),
 `racepagina-links.test.mjs` (een automatische browser telt niet).
+
+## De eigen cijfers vanzelf, en de tests vier keer zo snel (23 december)
+
+Uit dezelfde lijst van Danny: de weekcheck en de maandmeting vroegen elke keer
+om getallen uit het beheer over te typen, en dat gebeurde niet.
+
+- `scripts/eigencijfers.mjs` schrijft elke maandag de regel van deze maand in
+  `docs/zoekplan/meting.md` (nieuwe poules, nieuwe spelers, bezoeken aan de
+  site en de app), en in de eerste acht dagen van een maand ook die van de
+  vorige. Het draait mee in de workflow "Zoekcijfers", na Search Console en ook
+  als die weigert. Alleen aantallen, ook in de log.
+- Die workflow deed `git add` op `zoekcijfers.json`, en dat bestand is er pas
+  zodra Search Console is ingericht: met alleen een nieuwe regel in meting.md
+  zou de stap zakken. Nu alleen als het bestand er is.
+- De CI draait de browsertests met `TEGELIJK=4`: vier bestanden naast elkaar.
+  Lokaal zes minuten in plaats van vijfentwintig, zonder een test die daardoor
+  zakt. Wordt er in de CI toch een onrustig, zet hem dan eerst op 3.
+
+**Tests.** `eigencijfers.test.mjs` (18), `zoekcijfers.test.mjs` (wat de
+workflow vastlegt).
